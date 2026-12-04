@@ -16,6 +16,7 @@ import asyncio
 import base64
 import hashlib
 import json
+import os
 import re
 import socket
 import struct
@@ -457,9 +458,12 @@ async def main():
     if "--no-llrp" not in sys.argv:
         a, b = arg("--ants", "301-397").split("-")
         ants = list(range(int(a), int(b) + 1))
-        host = arg("--llrp-host", "192.168.3.222")
-        port = int(arg("--llrp-port", "5085"))
+        # LLRP is a client connection initiated by this bridge. Keep the reader
+        # address explicit so a stale address cannot silently reconnect to a
+        # different unit (or appear to lock out the PC's own IP).
+        host = arg("--llrp-host", os.environ.get("ATR7000_LLRP_HOST", "192.168.3.222"))
         tls = "--llrp-plain" not in sys.argv
+        port = int(arg("--llrp-port", "5085" if tls else "5084"))   # reader defaults: 5085 secure, 5084 plain
         print("  LLRP          : %s:%d (%s) antennas %s-%s  [--no-llrp to disable]" % (host, port, "TLS" if tls else "plain", a, b))
         dwell = int(arg("--dwell", "20"))
         print("  LLRP dwell    : %d ms per beam (--dwell N, 0 = reader default)" % dwell)

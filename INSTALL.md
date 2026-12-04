@@ -71,6 +71,13 @@ Options:
 | `--dwell MS` | dwell per beam in ms, below 15 the reads collapse, 0 = reader default | `20` |
 | `--no-llrp` | disable LLRP and use only the HTTP POST receiver | off |
 
+The LLRP connection is opened by the bridge to the reader. In Server mode, the
+reader's `Client IP` field is display-only: it shows the currently connected
+client and changes to `0.0.0.0` automatically after that client disconnects.
+Set the reader address with `--llrp-host` (or `ATR7000_LLRP_HOST`). To stop the
+bridge from reconnecting after you disconnect it in the reader UI, stop the
+bridge process with Ctrl+C or restart it with `--no-llrp`.
+
 Example for a different reader IP:
 
 ```powershell
