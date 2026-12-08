@@ -1083,7 +1083,7 @@ setMode('MOCK');navSetup();render();openWs(true);})();
     const menu=$('rcMenu');
     const hideMenu=()=>{menu.style.display='none'};
     const renderMenu=()=>{
-      menu.innerHTML=menuItems.length?menuItems.map(m=>'<div class="rc-item" data-ip="'+esc(m.ip)+'" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid #1d3a4d"><div style="font-family:monospace;font-size:15px">'+esc(m.ip)+'</div><div style="font-size:12px;opacity:.7">'+esc(m.label)+'</div></div>').join(''):'<div style="padding:10px 12px;font-size:13px;opacity:.7">ยังไม่พบเครื่องในวง LAN</div>';
+      menu.innerHTML=menuItems.length?menuItems.map(m=>'<div class="rc-item" data-ip="'+esc(m.ip)+'" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid #1d3a4d"><div style="font-family:monospace;font-size:15px">'+esc(m.ip)+'</div><div style="font-size:12px;opacity:.7">'+esc(m.label)+'</div></div>').join(''):'<div style="padding:10px 12px;font-size:13px;opacity:.7">ไม่พบ reader ที่เปิด LLRP</div>';
       menu.querySelectorAll('.rc-item').forEach(it=>{it.onmousedown=e=>{e.preventDefault();pick(it.dataset.ip)}});
     };
     const pick=ip=>{$('rcReader').value=ip;const f=found[ip];if(f&&f.llrp)$('rcTls').checked=f.llrp===5085;hideMenu();$('rcMsg').textContent=''};
@@ -1100,7 +1100,7 @@ setMode('MOCK');navSetup();render();openWs(true);})();
         (j.readers||[]).forEach(x=>{const f=found[x.ip]||(found[x.ip]={llrp:null,web:false});if(x.port===5084||x.port===5085)f.llrp=x.port;else f.web=true});
         const ips=Object.keys(found).sort((a,b)=>a.split('.').map(Number).join('.')<b.split('.').map(Number).join('.')?-1:1);
         const label=ip=>found[ip].llrp?('LLRP เปิด (พอร์ต '+found[ip].llrp+')'):'LLRP ปิด'+(found[ip].web?' · มีเว็บ HTTPS (443)':'');
-        menuItems=ips.map(ip=>({ip,label:label(ip)}));renderMenu();
+        menuItems=ips.filter(ip=>found[ip].llrp).map(ip=>({ip,label:label(ip)}));renderMenu();
         const llrpN=ips.filter(ip=>found[ip].llrp).length;
         if(!ips.length){box.style.color='#ffd08a';box.textContent='ไม่พบเครื่องใดในวง '+(j.nets||[]).map(n=>n+'.x').join(', ')+' — ตรวจสายและไฟ reader แล้วเปิดหน้านี้ใหม่';return}
         box.style.color='#e3f4f6';box.textContent='พบ '+ips.length+' เครื่อง (LLRP เปิด '+llrpN+' เครื่อง) — กดลูกศรในช่อง IP เพื่อเลือก';
