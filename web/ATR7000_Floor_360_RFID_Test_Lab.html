@@ -291,7 +291,7 @@ body.sb-collapsed .sidebar{width:0!important;flex-basis:0!important;padding-left
 <div class="mobile-nav" id="mobileNav"></div>
 <div class="shell">
 <aside class="sidebar"><div class="brand"><div class="brand-mark"></div><div><div class="brand-title">ATR7000<span style="color:var(--cyan)"> / LAB</span></div><div class="brand-sub">ระบบทดสอบภาคสนาม RFID</div></div></div><div class="nav-title">พื้นที่ทดสอบ</div><nav class="nav" id="nav"></nav><div class="sidebar-footer"><div class="flex-gap"><span class="status-point" id="sideLight"></span><strong id="sideMode">รอการเชื่อมต่อ BRIDGE</strong></div><p class="s-small">การทดสอบแบบวางบนพื้น (โดมหันขึ้น)<br>อินเทอร์เฟซ v1.0 · 5 หน้าจอ<br><span style="color:#e4bd85">แสดงเฉพาะการอ่านจริง · โปรดเชื่อมต่อ bridge</span></p></div></aside>
-<main class="content"><div class="topbar"><div class="tb-left"><button class="sb-toggle" id="sbToggle" type="button" aria-label="ซ่อน/แสดงแถบข้าง" aria-expanded="true" title="ซ่อน/แสดงแถบข้าง (Ctrl/⌘ + B)"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="13" rx="3"/><path d="M7.5 3.5v13"/></svg></button><div class="breadcrumb"><span>ห้องปฏิบัติการทดสอบ RFID</span><span class="line"></span><span id="crumb">360° ANGLE TEST</span></div></div><div class="top-actions"><button class="button small" id="settingsBtn" aria-controls="drawer"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg> ตั้งค่า</button><span class="pill warn" id="modeBadge">● ข้อมูลจำลอง</span><span class="pill rd-pill" id="rdPill" data-s="off" title="สถานะ reader">READER —</span><span class="pill" id="mountPill">วางพื้น / โดมหันขึ้น ↑</span><span class="pill" id="clock"></span></div></div>
+<main class="content"><div class="topbar"><div class="tb-left"><button class="sb-toggle" id="sbToggle" type="button" aria-label="ซ่อน/แสดงแถบข้าง" aria-expanded="true" title="ซ่อน/แสดงแถบข้าง (Ctrl/⌘ + B)"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="13" rx="3"/><path d="M7.5 3.5v13"/></svg></button><div class="breadcrumb"><span>ห้องปฏิบัติการทดสอบ RFID</span><span class="line"></span><span id="crumb">360° ANGLE TEST</span></div></div><div class="top-actions"><button class="button small" id="settingsBtn" aria-controls="drawer"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg> ตั้งค่า</button><button class="button small" id="readerConnBtn" type="button">เชื่อมต่อ reader</button><span class="pill warn" id="modeBadge">● ข้อมูลจำลอง</span><span class="pill rd-pill" id="rdPill" data-s="off" title="สถานะ reader">READER —</span><span class="pill" id="mountPill">วางพื้น / โดมหันขึ้น ↑</span><span class="pill" id="clock"></span></div></div>
 <section class="view active" id="view-angle">
 <div class="heading"><div><div class="eyebrow">01 / ทิศทางแบบเรียลไทม์</div><h1 class="h1">ทิศทางแท็กแบบสด</h1><p class="lead">แสดงทิศ (Azimuth) และมุมเงยของทุกแท็กที่ ATR7000 อ่านพบแบบ real-time จาก beam ที่สัญญาณแรงที่สุด ไม่ต้องตั้งค่ามุมหรือระยะ แท็กใหม่จะปรากฏเองทันที</p></div><span class="code-chip">ทิศ 0–359° &nbsp; | &nbsp; มุมเงย 0–90°</span></div>
 <div class="kpis"><div class="card kpi"><div class="kpi-label">ทิศที่วัดได้</div><div class="kpi-value" id="kAngle">0°</div><div class="kpi-foot">ทิศของแท็กที่เลือก (หลังชดเชย Offset)</div></div><div class="card kpi"><div class="kpi-label">มุมเงยของลำคลื่น</div><div class="kpi-value yellow" id="kTilt">53.1°</div><div class="kpi-foot">มุมเงยจากแนวดิ่งของ beam ที่แรงที่สุด</div></div><div class="card kpi"><div class="kpi-label">แท็กที่ใช้งานอยู่</div><div class="kpi-value green" id="kReads">—</div><div class="kpi-foot">แท็กที่อ่านพบใน 3 วินาทีล่าสุด</div></div><div class="card kpi"><div class="kpi-label">พอร์ตที่แรงที่สุด</div><div class="kpi-value blue" id="kBeam">—</div><div class="kpi-foot">พอร์ต/beam ที่แรงที่สุดของแท็กที่เลือก</div></div></div>
@@ -1025,5 +1025,81 @@ if(f2)f2.addEventListener('change',()=>{F2D=f2.checked;sv('atr_flip2d',F2D?'1':'
 if(f3)f3.addEventListener('change',()=>{F3D=f3.checked;sv('atr_flip3d',F3D?'1':'0');show()});
 show()})();
 setMode('MOCK');navSetup();render();openWs(true);})();
+</script>
+
+<script>
+/* connection dialog: served only by the bridge (needs /settings and /config) */
+(function(){
+  if(!window.ATR_BRIDGE) return;
+  const $=id=>document.getElementById(id);
+  const HIST='atr_reader_ips';
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const history=()=>{try{return JSON.parse(localStorage.getItem(HIST)||'[]')}catch(e){return []}};
+  const remember=ip=>{try{const h=[ip].concat(history().filter(x=>x!==ip)).slice(0,8);localStorage.setItem(HIST,JSON.stringify(h))}catch(e){}};
+
+  function build(c){
+    const w=document.createElement('div');
+    w.id='rcModal';
+    w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px';
+    const ips=(c.local_ips||[]);
+    const lastBridgeIp=(()=>{try{return localStorage.getItem('atr_bridge_ip')||''}catch(e){return ''}})();
+    const opts=ips.map(ip=>'<option value="'+esc(ip)+'"'+(ip===lastBridgeIp?' selected':'')+'>'+esc(ip)+'</option>').join('')
+      || '<option value="">ไม่พบ IP ของเครื่องนี้</option>';
+    const prefillReader=c.saved?esc(c.llrp_host):'';
+    w.innerHTML='<div style="background:#0e2030;color:#e3f4f6;border:1px solid #2b4a5c;border-radius:14px;padding:20px;width:min(480px,100%);max-height:92vh;overflow:auto;font:14px system-ui,sans-serif">'
+      +'<h3 style="margin:0 0 4px;font-size:18px">เชื่อมต่อ reader</h3>'
+      +'<div style="opacity:.75;margin-bottom:14px;font-size:13px">ตั้งจากเครื่องที่รัน bridge นี้เท่านั้น เมื่อกดบันทึก bridge จะเริ่มใหม่อัตโนมัติ</div>'
+      +'<label style="display:block;margin-top:10px">IP ของเครื่องนี้ (วง LAN)<select id="rcLocal" style="width:100%;padding:8px;margin-top:4px">'+opts+'</select></label>'
+      +'<label style="display:block;margin-top:10px">IP ของ reader (เลือกจากรายการหรือพิมพ์เอง)<input id="rcReader" list="rcList" value="'+prefillReader+'" placeholder="เช่น 192.168.x.x" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"><datalist id="rcList"></datalist></label>'
+      +'<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input id="rcTls" type="checkbox"> ใช้ TLS (พอร์ต 5085) · ถ้าไม่ติ๊ก ใช้ plain (พอร์ต 5084)</label>'
+      +'<label style="display:block;margin-top:10px">พอร์ต LLRP (เว้นว่างได้)<input id="rcLlrpPort" type="number" min="1" max="65535" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
+      +'<label style="display:block;margin-top:10px">พอร์ตรับข้อมูล HTTP (ของ IoT Connector)<input id="rcHttp" type="number" min="1024" max="65535" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
+      +'<label style="display:block;margin-top:10px">พอร์ต WebSocket (หน้าจอรับ tag)<input id="rcWs" type="number" min="1024" max="65535" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
+      +'<div id="rcIot" style="margin-top:12px;font-size:13px;opacity:.85"></div>'
+      +'<div id="rcMsg" style="margin-top:12px;font-weight:bold;min-height:20px"></div>'
+      +'<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button id="rcCancel" type="button" class="button small">ยกเลิก</button><button id="rcSave" type="button" class="button small">บันทึกและเริ่มใหม่</button></div>'
+      +'</div>';
+    document.body.appendChild(w);
+
+    $('rcTls').checked=!!c.llrp_tls;
+    $('rcLlrpPort').value=c.llrp_port||'';
+    $('rcHttp').value=c.http_port;
+    $('rcWs').value=c.ws_port;
+    $('rcList').innerHTML=[...new Set([...history(), ...(c.saved?[c.llrp_host]:[])])].map(ip=>'<option value="'+esc(ip)+'">').join('');
+
+    const iot=()=>{const ip=$('rcLocal').value||'<IP เครื่อง>';const p=$('rcHttp').value||'<พอร์ต>';
+      $('rcIot').innerHTML='URL สำหรับตั้งใน IoT Connector: <b>http://'+esc(ip)+':'+esc(p)+'/rfid</b>';};
+    $('rcLocal').addEventListener('change',()=>{try{localStorage.setItem('atr_bridge_ip',$('rcLocal').value)}catch(e){}iot()});
+    $('rcHttp').addEventListener('input',iot);
+    iot();
+
+    const close=()=>w.remove();
+    $('rcCancel').onclick=close;
+    w.addEventListener('click',e=>{if(e.target===w)close()});
+    $('rcSave').onclick=()=>{
+      const msg=t=>$('rcMsg').textContent=t;
+      const reader=$('rcReader').value.trim();
+      const num=id=>$(id).value?Number($(id).value):null;
+      if(!reader){msg('✗ กรุณากรอก IP ของ reader');return}
+      const body={llrp_host:reader,llrp_tls:$('rcTls').checked,llrp_port:num('rcLlrpPort'),http_port:num('rcHttp'),ws_port:num('rcWs')};
+      if(!body.http_port||!body.ws_port){msg('✗ กรุณากรอกพอร์ต HTTP และ WebSocket');return}
+      msg('กำลังบันทึก…');
+      fetch('/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+        .then(r=>r.json()).then(j=>{
+          if(!j.ok){msg('✗ '+j.error);return}
+          remember(reader);
+          msg('✓ บันทึกแล้ว กำลังเริ่ม bridge ใหม่…');
+          setTimeout(()=>{location.href='http://'+location.hostname+':'+j.http_port+'/'},4000);
+        }).catch(()=>msg('✗ บันทึกไม่สำเร็จ (ต้องเปิดหน้านี้จากเครื่องที่รัน bridge)'));
+    };
+  }
+
+  function openDialog(){
+    if($('rcModal'))return;
+    fetch('/settings').then(r=>r.json()).then(build).catch(()=>alert('เปิดหน้าตั้งค่าไม่ได้ ตรวจว่า bridge กำลังทำงาน'));
+  }
+  $('readerConnBtn').addEventListener('click',openDialog);
+  $('rdPill').addEventListener('click',openDialog);
+})();
 </script>
 </body></html>

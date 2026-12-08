@@ -410,7 +410,7 @@ async def http_handler(reader, writer):
             writer.write(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n"
                           "Content-Length: %d\r\nConnection: close\r\n\r\n" % len(body)).encode() + body)
         elif method == "GET" and path == "/settings":
-            respond(writer, 200, dict(CFG, http_port_running=HTTP_PORT, ws_port_running=WS_PORT, local_ips=local_ipv4s()))
+            respond(writer, 200, dict(CFG, http_port_running=HTTP_PORT, ws_port_running=WS_PORT, local_ips=local_ipv4s(), saved=CONFIG_FILE.exists()))
         elif method == "POST" and path == "/config":
             if not peer or peer[0] not in ("127.0.0.1", "::1"):
                 respond(writer, 403, {"ok": False, "error": "ตั้งค่าได้จากเครื่องนี้เท่านั้น"})
