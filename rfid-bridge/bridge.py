@@ -559,6 +559,10 @@ input[type=text],input[type=number]{width:100%;padding:8px;font-size:16px;box-si
 const $=id=>document.getElementById(id);
 fetch('/settings').then(r=>r.json()).then(c=>{
   $('localIps').textContent=(c.local_ips&&c.local_ips.length)?c.local_ips.join(', '):'ไม่พบ IP (ตรวจการเชื่อมต่อเครือข่าย)';
+  // values that have a standard default are filled in; the reader IP is always typed by the user
+  if(!$('http_port').value)$('http_port').value=c.http_port;
+  if(!$('ws_port').value)$('ws_port').value=c.ws_port;
+  $('llrp_tls').checked=!!c.llrp_tls;
 });
 $('save').onclick=async()=>{
   const num=id=>$(id).value?Number($(id).value):null;
