@@ -461,7 +461,7 @@ async def main():
         # LLRP is a client connection initiated by this bridge. Keep the reader
         # address explicit so a stale address cannot silently reconnect to a
         # different unit (or appear to lock out the PC's own IP).
-        host = arg("--llrp-host", os.environ.get("ATR7000_LLRP_HOST", "169.254.162.122"))
+        host = arg("--llrp-host", os.environ.get("ATR7000_LLRP_HOST", "192.168.50.100"))
         tls = "--llrp-plain" not in sys.argv
         port = int(arg("--llrp-port", "5085" if tls else "5084"))   # reader defaults: 5085 secure, 5084 plain
         print("  LLRP          : %s:%d (%s) antennas %s-%s  [--no-llrp to disable]" % (host, port, "TLS" if tls else "plain", a, b))

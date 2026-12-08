@@ -64,7 +64,7 @@ Options:
 
 | Option | Meaning | Default |
 |---|---|---|
-| `--llrp-host H` | reader IP (or env `ATR7000_LLRP_HOST`) | `169.254.162.122` |
+| `--llrp-host H` | reader IP (or env `ATR7000_LLRP_HOST`) | `192.168.50.100` |
 | `--llrp-port P` | LLRP port | `5085` |
 | `--llrp-plain` | plain LLRP on 5084 (only if secure mode is off) | off |
 | `--ants 301-397` | antenna (beam) ids to scan | `301-397` |
