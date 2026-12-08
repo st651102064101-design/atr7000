@@ -1048,7 +1048,7 @@ setMode('MOCK');navSetup();render();openWs(true);})();
     w.innerHTML='<div style="background:#0e2030;color:#e3f4f6;border:1px solid #2b4a5c;border-radius:14px;padding:22px;width:min(440px,100%);max-height:92vh;overflow:auto;font:15px system-ui,sans-serif">'
       +'<h3 style="margin:0;font-size:19px">เชื่อมต่อ reader</h3>'
       +'<div style="opacity:.7;font-size:13px;margin-top:4px">กรอก 2 ช่อง แล้วกดทดสอบ</div>'
-      +'<label '+field+'>1) IP ของ reader<input id="rcReader" list="rcList" value="'+esc(reader0)+'" placeholder="เช่น 192.168.3.65" '+input+'><datalist id="rcList"></datalist></label>'
+      +'<div '+field+'>1) IP ของ reader<div style="position:relative"><input id="rcReader" autocomplete="off" value="'+esc(reader0)+'" placeholder="เช่น 192.168.3.65" '+input.replace('padding:9px','padding:9px 40px 9px 9px')+'><button id="rcArrow" type="button" aria-label="เลือกจากรายการ" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;color:#cfe9ef;font-size:16px;cursor:pointer;padding:4px 10px">&#9662;</button><div id="rcMenu" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#0e2030;border:1px solid #2b4a5c;border-radius:10px;max-height:240px;overflow:auto;z-index:5;box-shadow:0 12px 30px rgba(0,0,0,.5)"></div></div></div>'
       +'<div id="rcScanList" style="margin-top:6px;font-size:13px;min-height:18px;opacity:.85"></div>'
       +'<label '+field+'>2) IP ของเครื่องนี้ (ไว้ตั้งใน IoT Connector)<select id="rcLocal" '+input+'>'
         +(ips.length?ips.map(ip=>'<option>'+esc(ip)+'</option>').join(''):'<option value="">ไม่พบ IP</option>')+'</select></label>'
@@ -1069,7 +1069,7 @@ setMode('MOCK');navSetup();render();openWs(true);})();
     $('rcLlrpPort').value=c.llrp_port||'';
     $('rcHttp').value=c.http_port;
     $('rcWs').value=c.ws_port;
-    $('rcList').innerHTML='';/* the dropdown lists only readers found on the network */
+    /* the IP dropdown lists only devices found on the network (filled by scan below) */
 
     const portNow=()=>$('rcLlrpPort').value?Number($('rcLlrpPort').value):($('rcTls').checked?5085:5084);
     const iot=()=>{$('rcIot').innerHTML='URL สำหรับ IoT Connector: <b>http://'+esc($('rcLocal').value||'<IP เครื่อง>')+':'+esc($('rcHttp').value||'<พอร์ต>')+'/rfid</b>'};
@@ -1077,6 +1077,19 @@ setMode('MOCK');navSetup();render();openWs(true);})();
     $('rcLocal').addEventListener('change',iot);
     $('rcTls').addEventListener('change',()=>{});
     iot();
+
+    /* custom IP dropdown: opens with the arrow, lists every device found, picking one fills the field */
+    let menuItems=[];
+    const menu=$('rcMenu');
+    const hideMenu=()=>{menu.style.display='none'};
+    const renderMenu=()=>{
+      menu.innerHTML=menuItems.length?menuItems.map(m=>'<div class="rc-item" data-ip="'+esc(m.ip)+'" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid #1d3a4d"><div style="font-family:monospace;font-size:15px">'+esc(m.ip)+'</div><div style="font-size:12px;opacity:.7">'+esc(m.label)+'</div></div>').join(''):'<div style="padding:10px 12px;font-size:13px;opacity:.7">ยังไม่พบเครื่องในวง LAN</div>';
+      menu.querySelectorAll('.rc-item').forEach(it=>{it.onmousedown=e=>{e.preventDefault();pick(it.dataset.ip)}});
+    };
+    const pick=ip=>{$('rcReader').value=ip;const f=found[ip];if(f&&f.llrp)$('rcTls').checked=f.llrp===5085;hideMenu();$('rcMsg').textContent=''};
+    $('rcArrow').onclick=e=>{e.preventDefault();menu.style.display=menu.style.display==='block'?'none':'block';if(menu.style.display==='block')renderMenu()};
+    $('rcReader').addEventListener('focus',()=>{});
+    document.addEventListener('mousedown',e=>{if(!e.target.closest('#rcMenu,#rcArrow,#rcReader'))hideMenu()});
 
     /* find devices on the LAN (bridge probes the PC's /24 networks): LLRP 5084/5085 = reader LLRP is on, 443 = reader web page is up */
     const found={};
@@ -1087,7 +1100,7 @@ setMode('MOCK');navSetup();render();openWs(true);})();
         (j.readers||[]).forEach(x=>{const f=found[x.ip]||(found[x.ip]={llrp:null,web:false});if(x.port===5084||x.port===5085)f.llrp=x.port;else f.web=true});
         const ips=Object.keys(found).sort((a,b)=>a.split('.').map(Number).join('.')<b.split('.').map(Number).join('.')?-1:1);
         const label=ip=>found[ip].llrp?('LLRP เปิด (พอร์ต '+found[ip].llrp+')'):'LLRP ปิด'+(found[ip].web?' · มีเว็บ HTTPS (443)':'');
-        $('rcList').innerHTML=ips.map(ip=>'<option value="'+esc(ip)+'" label="'+esc(label(ip))+'">').join('');
+        menuItems=ips.map(ip=>({ip,label:label(ip)}));renderMenu();
         const llrpN=ips.filter(ip=>found[ip].llrp).length;
         if(!ips.length){box.style.color='#ffd08a';box.textContent='ไม่พบเครื่องใดในวง '+(j.nets||[]).map(n=>n+'.x').join(', ')+' — ตรวจสายและไฟ reader แล้วเปิดหน้านี้ใหม่';return}
         box.style.color='#e3f4f6';box.textContent='พบ '+ips.length+' เครื่อง (LLRP เปิด '+llrpN+' เครื่อง) — กดลูกศรในช่อง IP เพื่อเลือก';
