@@ -30,6 +30,9 @@ START_ROSPEC, START_ROSPEC_RESPONSE = 22, 32
 STOP_ROSPEC, STOP_ROSPEC_RESPONSE = 23, 33
 ENABLE_ROSPEC, ENABLE_ROSPEC_RESPONSE = 24, 34
 DISABLE_ROSPEC, DISABLE_ROSPEC_RESPONSE = 25, 35
+ADD_ACCESSSPEC, ADD_ACCESSSPEC_RESPONSE = 40, 50
+DELETE_ACCESSSPEC, DELETE_ACCESSSPEC_RESPONSE = 41, 51
+ENABLE_ACCESSSPEC, ENABLE_ACCESSSPEC_RESPONSE = 42, 52
 RO_ACCESS_REPORT = 61
 KEEPALIVE, KEEPALIVE_ACK = 62, 72
 READER_EVENT_NOTIFICATION = 63
@@ -42,6 +45,13 @@ P_ROSPEC, P_ROBOUNDARY, P_START_TRIG, P_STOP_TRIG = 177, 178, 179, 182
 P_AISPEC, P_AISTOP, P_INVENTORY = 183, 184, 186
 P_ROREPORT, P_TAGSELECTOR, P_TAGREPORT, P_EPCDATA = 237, 238, 240, 241
 P_LLRPSTATUS = 287
+# access spec (read the TID and user memory banks of every tag that is inventoried)
+P_ACCESSSPEC, P_ACCESS_STOP, P_ACCESS_CMD, P_ACCESS_REPORT = 207, 208, 209, 239
+P_C1G2_TAGSPEC, P_C1G2_TARGET, P_C1G2_READ, P_C1G2_READ_RESULT = 338, 339, 341, 349
+ACCESSSPEC_ID = 1
+OP_TID, OP_USER = 1, 2
+READ_MEM = os.environ.get("ATR7000_READ_MEM", "1") != "0"     # TID + user memory with every read; ATR7000_READ_MEM=0 turns it off
+USER_WORDS = int(os.environ.get("ATR7000_USER_WORDS", "4"))   # user-bank words to read (0 = no user read)
 P_GENDEV, P_REGCAP, P_UHFBAND, P_POWERENTRY = 137, 143, 144, 145
 P_ANTCFG, P_RFTX = 222, 224
 P_ANT_CONFIG, P_C1G2_INV_CMD, P_CUSTOM = 222, 330, 1023
@@ -157,6 +167,21 @@ def antenna_config(ant, dwell_ms):
     return tlv(P_ANT_CONFIG, struct.pack("!H", ant) + inv_cmd)
 
 
+def build_accessspec():
+    """AccessSpec: for every tag the inventory singulates, read the TID bank (all words) and the first
+    USER_WORDS words of the user bank. Results come back inside the normal tag reports."""
+    stop = tlv(P_ACCESS_STOP, struct.pack("!BH", 0, 0))                      # null: never stops
+    target = tlv(P_C1G2_TARGET, struct.pack("!BHHH", (1 << 6) | (1 << 5), 0x20, 0, 0))   # EPC bank, empty mask = every tag
+    tagspec = tlv(P_C1G2_TAGSPEC, target)
+    ops = tlv(P_C1G2_READ, struct.pack("!HIBHH", OP_TID, 0, 2 << 6, 0, 0))   # MB 2 = TID, 0 words = whole bank
+    if USER_WORDS > 0:
+        ops += tlv(P_C1G2_READ, struct.pack("!HIBHH", OP_USER, 0, 3 << 6, 0, USER_WORDS))   # MB 3 = user
+    cmd = tlv(P_ACCESS_CMD, tagspec + ops)
+    rep = tlv(P_ACCESS_REPORT, struct.pack("!B", 0))                          # with every RO report
+    # id, antenna 0 = all, protocol 1 = EPC Gen2, state 0 = disabled (enabled right after), ROSpec 0 = any
+    return tlv(P_ACCESSSPEC, struct.pack("!IHBBI", ACCESSSPEC_ID, 0, 1, 0, 0) + stop + cmd + rep)
+
+
 def build_rospec(antennas, rospec_id=ROSPEC_ID, dwell_ms=None):
     start = tlv(P_START_TRIG, struct.pack("!B", 1))               # immediate
     stop = tlv(P_STOP_TRIG, struct.pack("!BI", 0, 0))             # null
@@ -228,7 +253,7 @@ def parse_report(body, on_unknown=None):
     for t, is_tv, val in parse_params(body):
         if is_tv or t != P_TAGREPORT:
             continue
-        rec = {"epc": None, "antenna": None, "rssi": None, "ts": None, "phase": None}
+        rec = {"epc": None, "antenna": None, "rssi": None, "ts": None, "phase": None, "tid": None, "user": None}
         for st, stv, sv in parse_params(val):
             if sv is None:
                 if on_unknown:
@@ -251,6 +276,14 @@ def parse_report(body, on_unknown=None):
                 rec["phase"] = struct.unpack_from("!h", sv, 8)[0]
                 if DEBUG_CUSTOM and len(DEBUG_SEEN) < 12:
                     DEBUG_SEEN.append(sv.hex()); print("[llrp] phase param raw", sv.hex())
+            elif st == P_C1G2_READ_RESULT and len(sv) >= 5:
+                result, opid, nwords = struct.unpack_from("!BHH", sv)
+                data = sv[5:5 + nwords * 2]
+                if result == 0 and data:
+                    if opid == OP_TID:
+                        rec["tid"] = data.hex()
+                    elif opid == OP_USER:
+                        rec["user"] = data.hex()
             elif st == P_EPCDATA and len(sv) >= 2:
                 bits = struct.unpack_from("!H", sv)[0]
                 rec["epc"] = sv[2:2 + (bits + 7) // 8].hex()
@@ -580,6 +613,25 @@ class LlrpClient:
         r = tuple(sorted(a for a in set(ring) if a in ok and a not in b))[:24]
         self.want = (b, r)
 
+    async def _install_access(self):
+        """read TID / user memory with every read; if the reader refuses, carry on with plain inventory"""
+        if not READ_MEM:
+            return
+        try:
+            await self._rpc(DELETE_ACCESSSPEC, struct.pack("!I", 0), DELETE_ACCESSSPEC_RESPONSE)
+            b = await self._rpc(ADD_ACCESSSPEC, build_accessspec(), ADD_ACCESSSPEC_RESPONSE)
+            code, desc = status_of(b)
+            self.log("[llrp] ADD_ACCESSSPEC status %r %s" % (code, desc))
+            if code != 0:
+                self.log("[llrp] TID/user read not available on this reader; inventory only")
+                return
+            b = await self._rpc(ENABLE_ACCESSSPEC, struct.pack("!I", ACCESSSPEC_ID), ENABLE_ACCESSSPEC_RESPONSE)
+            self.log("[llrp] ENABLE_ACCESSSPEC status %r (TID + %d user words)" % (status_of(b), USER_WORDS))
+        except (asyncio.TimeoutError, OSError):
+            raise
+        except Exception as e:
+            self.log("[llrp] access spec failed (%s); inventory only" % (e,))
+
     async def _install(self, antennas):
         b = await self._rpc(DELETE_ROSPEC, struct.pack("!I", 0), DELETE_ROSPEC_RESPONSE)
         b = await self._rpc(ADD_ROSPEC, build_rospec(antennas, dwell_ms=self.dwell_ms), ADD_ROSPEC_RESPONSE)
@@ -635,6 +687,10 @@ class LlrpClient:
                       "bridge_ts": round(now * 1000, 3), "via": "llrp"}
                 if r.get("phase") is not None:
                     ev["phase"] = round(r["phase"] * 180.0 / 32768.0, 2)   # degrees, -180..180
+                if r.get("tid"):
+                    ev["tid"] = r["tid"]
+                if r.get("user"):
+                    ev["user"] = r["user"]
                 self.emit(ev)
         elif mtype == KEEPALIVE:
             self.writer.write(message(KEEPALIVE_ACK, mid))
@@ -697,6 +753,7 @@ class LlrpClient:
             self.log("[llrp] ENABLE_ROSPEC status %r" % (status_of(b),))
             b = await self._rpc(START_ROSPEC, struct.pack("!I", ROSPEC_ID), START_ROSPEC_RESPONSE)
             self.log("[llrp] START_ROSPEC status %r" % (status_of(b),))
+            await self._install_access()
             self.writer.write(message(ENABLE_EVENTS_AND_REPORTS, self._next()))
             await self.writer.drain()
             self.focus = ((), ())
