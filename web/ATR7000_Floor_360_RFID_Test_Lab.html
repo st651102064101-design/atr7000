@@ -1042,27 +1042,32 @@ setMode('MOCK');navSetup();render();openWs(true);})();
   function build(c){
     const w=document.createElement('div');
     w.id='rcModal';
-    w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px';
+    w.className='dlg-bd';
     const ips=c.local_ips||[];
     const reader0=c.saved?c.llrp_host:'';
-    w.innerHTML='<div style="background:#0e2030;color:#e3f4f6;border:1px solid #2b4a5c;border-radius:14px;padding:22px;width:min(440px,100%);max-height:92vh;overflow:auto;font:15px system-ui,sans-serif">'
-      +'<h3 style="margin:0;font-size:19px">เชื่อมต่อ reader</h3>'
-      +'<div style="opacity:.7;font-size:13px;margin-top:4px">กรอก 2 ช่อง แล้วกดทดสอบ</div>'
-      +'<div '+field+'>1) IP ของ reader<div style="position:relative"><input id="rcReader" autocomplete="off" value="'+esc(reader0)+'" placeholder="เช่น 192.168.3.65" '+input.replace('padding:9px','padding:9px 40px 9px 9px')+'><button id="rcArrow" type="button" aria-label="เลือกจากรายการ" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;color:#cfe9ef;font-size:16px;cursor:pointer;padding:4px 10px">&#9662;</button><div id="rcMenu" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#0e2030;border:1px solid #2b4a5c;border-radius:10px;max-height:240px;overflow:auto;z-index:5;box-shadow:0 12px 30px rgba(0,0,0,.5)"></div></div></div>'
-      +'<div id="rcScanList" style="margin-top:6px;font-size:13px;min-height:18px;opacity:.85"></div>'
-      +'<label '+field+'>2) IP ของเครื่องนี้ (ไว้ตั้งใน IoT Connector)<select id="rcLocal" '+input+'>'
-        +(ips.length?ips.map(ip=>'<option>'+esc(ip)+'</option>').join(''):'<option value="">ไม่พบ IP</option>')+'</select></label>'
-      +'<div style="display:flex;gap:10px;align-items:center;margin-top:16px"><button id="rcTest" type="button" class="button small">ทดสอบการเชื่อมต่อ</button><span id="rcTestMsg" style="font-size:14px"></span></div>'
-      +'<details style="margin-top:16px"><summary style="cursor:pointer;opacity:.85">ตั้งค่าเพิ่มเติม (ไม่จำเป็นต้องแก้)</summary>'
-        +'<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="rcTls" type="checkbox"> ใช้ TLS (พอร์ต 5085) · ไม่ติ๊ก = plain (5084)</label>'
-        +'<label '+field+'>พอร์ต LLRP (เว้นว่าง = ตามข้างบน)<input id="rcLlrpPort" type="number" min="1" max="65535" '+input+'></label>'
-        +'<label '+field+'>พอร์ตรับข้อมูล HTTP<input id="rcHttp" type="number" min="1024" max="65535" '+input+'></label>'
-        +'<label '+field+'>พอร์ต WebSocket<input id="rcWs" type="number" min="1024" max="65535" '+input+'></label>'
-        +'<div id="rcIot" style="margin-top:10px;font-size:13px;opacity:.85"></div>'
+    const opt=ips.length?ips.map(ip=>'<option>'+esc(ip)+'</option>').join(''):'<option value="">ไม่พบ IP</option>';
+    w.innerHTML='<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rcT">'
+      +'<h4 id="rcT"><i aria-hidden="true">&#9889;</i><span>เชื่อมต่อ reader</span></h4>'
+      +'<p>กรอก 2 ช่อง แล้วกดทดสอบการเชื่อมต่อ</p>'
+      +'<div class="rc-field"><label class="s-small" for="rcReader">IP ของ reader</label>'
+        +'<div class="rc-combo"><input id="rcReader" class="inpt" autocomplete="off" value="'+esc(reader0)+'" placeholder="เช่น 192.168.3.65">'
+        +'<button id="rcArrow" class="rc-arrow" type="button" aria-label="เลือกจากรายการ">&#9662;</button>'
+        +'<div id="rcMenu" class="rc-menu" hidden></div></div>'
+        +'<div id="rcScanList" class="s-small"></div></div>'
+      +'<div class="rc-field"><label class="s-small" for="rcLocal">IP ของเครื่องนี้ (ใช้ตั้งใน IoT Connector)</label>'
+        +'<select id="rcLocal" class="inpt select">'+opt+'</select></div>'
+      +'<div class="rc-row"><button id="rcTest" class="btn" type="button">ทดสอบการเชื่อมต่อ</button><span id="rcTestMsg" class="s-small"></span></div>'
+      +'<details class="rc-adv"><summary>ตั้งค่าเพิ่มเติม (ไม่จำเป็นต้องแก้)</summary>'
+        +'<label class="rc-check"><input id="rcTls" class="sw" type="checkbox"><span class="s-small">ใช้ TLS (พอร์ต 5085) · ไม่ติ๊ก = plain (5084)</span></label>'
+        +'<div class="rc-field"><label class="s-small" for="rcLlrpPort">พอร์ต LLRP (เว้นว่าง = ตามข้างบน)</label><input id="rcLlrpPort" class="inpt" type="number" min="1" max="65535"></div>'
+        +'<div class="rc-field"><label class="s-small" for="rcHttp">พอร์ตรับข้อมูล HTTP</label><input id="rcHttp" class="inpt" type="number" min="1024" max="65535"></div>'
+        +'<div class="rc-field"><label class="s-small" for="rcWs">พอร์ต WebSocket</label><input id="rcWs" class="inpt" type="number" min="1024" max="65535"></div>'
+        +'<div id="rcIot" class="s-small"></div>'
       +'</details>'
-      +'<div id="rcMsg" style="margin-top:14px;font-weight:bold;min-height:20px"></div>'
-      +'<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px"><button id="rcCancel" type="button" class="button small">ยกเลิก</button><button id="rcSave" type="button" class="button small">บันทึกและเริ่มใหม่</button></div>'
+      +'<div id="rcMsg" class="s-small rc-msg"></div>'
+      +'<div class="acts"><button id="rcCancel" class="btn" type="button">ยกเลิก</button><button id="rcSave" class="btn btn-primary" type="button">บันทึกและเริ่มใหม่</button></div>'
       +'</div>';
+    if(!document.getElementById('rcStyle')){const st=document.createElement('style');st.id='rcStyle';st.textContent='.rc-field{display:grid;gap:6px;margin-top:14px}.rc-combo{position:relative}.rc-combo .inpt{padding-right:42px}.rc-arrow{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:#9fc3d0;cursor:pointer;padding:6px 10px;font-size:16px}.rc-menu{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:#0e2030;border:1px solid #2b4a5c;border-radius:12px;max-height:240px;overflow:auto;z-index:5;box-shadow:0 12px 30px rgba(0,0,0,.5)}.rc-menu[hidden]{display:none}.rc-item{padding:9px 12px;cursor:pointer;border-bottom:1px solid #1d3a4d}.rc-item:hover{background:#12293a}.rc-item b{display:block;font-family:var(--mono);font-size:15px;font-weight:600}.rc-item small{font-size:12px;opacity:.7}.rc-row{display:flex;gap:12px;align-items:center;margin-top:16px;flex-wrap:wrap}.rc-adv{margin-top:16px}.rc-adv summary{cursor:pointer;color:#9fc3d0}.rc-check{display:flex;gap:10px;align-items:center;margin-top:12px}.rc-msg{min-height:20px;margin-top:12px;font-weight:600}#rcModal .dlg input.inpt,#rcModal .dlg select.inpt{text-align:left;letter-spacing:normal;font:500 14px var(--font);height:auto;margin:0;padding:10px 12px;width:100%;box-sizing:border-box}#rcModal .dlg input.sw{width:36px;height:22px;margin:0;flex:none;text-align:left}#rcModal .rc-item{text-align:left;letter-spacing:normal;font:inherit}';document.head.appendChild(st)}
     document.body.appendChild(w);
 
     $('rcTls').checked=!!c.llrp_tls;
@@ -1081,13 +1086,13 @@ setMode('MOCK');navSetup();render();openWs(true);})();
     /* custom IP dropdown: opens with the arrow, lists every device found, picking one fills the field */
     let menuItems=[];
     const menu=$('rcMenu');
-    const hideMenu=()=>{menu.style.display='none'};
+    const hideMenu=()=>{menu.hidden=true};
     const renderMenu=()=>{
-      menu.innerHTML=menuItems.length?menuItems.map(m=>'<div class="rc-item" data-ip="'+esc(m.ip)+'" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid #1d3a4d"><div style="font-family:monospace;font-size:15px">'+esc(m.ip)+'</div><div style="font-size:12px;opacity:.7">'+esc(m.label)+'</div></div>').join(''):'<div style="padding:10px 12px;font-size:13px;opacity:.7">ไม่พบ reader ที่เปิด LLRP</div>';
+      menu.innerHTML=menuItems.length?menuItems.map(m=>'<div class="rc-item" data-ip="'+esc(m.ip)+'"><b>'+esc(m.ip)+'</b><small>'+esc(m.label)+'</small></div>').join(''):'<div class="rc-item"><small>ไม่พบ reader ที่เปิด LLRP</small></div>';
       menu.querySelectorAll('.rc-item').forEach(it=>{it.onmousedown=e=>{e.preventDefault();pick(it.dataset.ip)}});
     };
     const pick=ip=>{$('rcReader').value=ip;const f=found[ip];if(f&&f.llrp)$('rcTls').checked=f.llrp===5085;hideMenu();$('rcMsg').textContent=''};
-    $('rcArrow').onclick=e=>{e.preventDefault();menu.style.display=menu.style.display==='block'?'none':'block';if(menu.style.display==='block')renderMenu()};
+    $('rcArrow').onclick=e=>{e.preventDefault();menu.hidden=!menu.hidden;if(!menu.hidden)renderMenu()};
     $('rcReader').addEventListener('focus',()=>{});
     document.addEventListener('mousedown',e=>{if(!e.target.closest('#rcMenu,#rcArrow,#rcReader'))hideMenu()});
 
