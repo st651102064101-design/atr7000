@@ -345,7 +345,17 @@ body.sb-collapsed .sidebar{width:0!important;flex-basis:0!important;padding-left
 <label class="s-small" style="display:flex;justify-content:space-between;align-items:center;gap:8px">เลื่อนเส้นเหนือ-ใต้ (ม.)<input id="znExt" class="inpt" type="number" step="0.5" style="width:90px"></label>
 <label class="s-small" style="display:flex;justify-content:space-between;align-items:center;gap:8px">ระยะกันกระพริบ (ม.)<input id="znHy" class="inpt" type="number" step="0.1" min="0" style="width:90px"></label></div></div>
 <div id="znNames" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px"></div>
-<div class="s-small" id="znNote" style="margin-top:8px"></div></section>
+<div class="s-small" id="znNote" style="margin-top:8px"></div></section><section class="dsec" data-p="dist"><h3>ตั้งค่า Directionality ที่เครื่อง ATR</h3>
+<div class="s-small" style="margin-bottom:8px">ส่งค่าโซนด้านบน (แผน, ความกว้าง, มุมหมุน, เส้นเลื่อน, ชื่อโซน, ความสูง reader/แท็ก) ไปตั้งโหมด DIRECTIONALITY ที่เครื่อง ATR7000 ผ่าน REST API ของ Zebra IoT Connector (<code>PUT /cloud/mode</code>) ค่าทั้งหมดแปลงเป็นฟุตให้ตามที่เครื่องต้องการ ใช้ผู้ใช้/รหัสผ่านของ reader เพียงครั้งเดียวต่อคำสั่ง ไม่ถูกบันทึก</div>
+<div class="s-small" style="color:#ffd48a;margin-bottom:8px">⚠ การเปลี่ยนโหมดหรือกด "เริ่ม" อาจทำให้เครื่องหยุดส่งการอ่านแบบ LLRP ที่หน้านี้ใช้อยู่ ถ้าหน้านี้ไม่เห็นแท็ก ให้กด "หยุด" หรือ "ตั้งกลับเป็นโหมดปกติ"</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<label class="s-small" style="display:flex;flex-direction:column;gap:3px">ที่อยู่ reader<input id="dzHost" class="inpt" placeholder="เช่น 192.168.3.234" autocomplete="off" style="min-width:0"></label>
+<label class="s-small" style="display:flex;flex-direction:column;gap:3px">ความหนาแน่นบีม<select id="dzBeam" class="inpt"><option value="DEFAULT">DEFAULT (6 บีม)</option><option value="SPARSE">SPARSE (4 บีม · แท็กเคลื่อนเร็ว)</option><option value="DENSE">DENSE (8 บีม · แท็กเยอะเคลื่อนช้า)</option></select></label>
+<label class="s-small" style="display:flex;flex-direction:column;gap:3px">ผู้ใช้ reader<input id="dzUser" class="inpt" autocomplete="off" style="min-width:0"></label>
+<label class="s-small" style="display:flex;flex-direction:column;gap:3px">รหัสผ่าน reader<input id="dzPass" class="inpt" type="password" autocomplete="new-password" style="min-width:0"></label></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="dzGet">อ่านโหมดปัจจุบัน</button><button type="button" class="btn btn-primary" id="dzSet">ส่งค่าไปที่เครื่อง</button><button type="button" class="btn" id="dzStart">เริ่ม</button><button type="button" class="btn" id="dzStop">หยุด</button><button type="button" class="btn" id="dzSimple">ตั้งกลับเป็นโหมดปกติ</button></div>
+<div class="s-small" id="dzMsg" style="margin-top:8px"></div>
+<details style="margin-top:8px"><summary class="s-small" style="cursor:pointer">ดูข้อมูลที่จะส่ง (JSON)</summary><pre id="dzJson" style="white-space:pre-wrap;font:11px var(--mono);color:#8fb0be;margin:6px 0 0"></pre></details></section>
 <section class="dsec" data-p="dist"><h3>การประเมินระยะ (วิธีมุม+ความสูง)</h3><label class="s-small" style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px">ความสูงของ reader จากพื้น (เมตร) <input id="readerH" class="inpt" type="number" min="0.5" max="30" step="0.1" value="4" style="width:90px"></label><label class="s-small" style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px">ความสูงของแท็กจากพื้น (เมตร) <input id="tagFloorH" class="inpt" type="number" min="0" max="30" step="0.1" value="1.5" style="width:90px"></label><div class="s-small" style="margin-top:6px">ระยะแนวดิ่งที่ใช้คำนวณ: <b id="tagHSep">2.5</b> เมตร (reader − แท็ก)</div></section>
 <section class="dsec" data-p="track"><h3>ความไวของตำแหน่ง</h3><div class="seg" role="group" aria-label="ความไวของตำแหน่ง"><button type="button" class="seg-b" data-trk="lock" aria-pressed="false">ล็อก</button><button type="button" class="seg-b" data-trk="calm" aria-pressed="false">นิ่ง</button><button type="button" class="seg-b" data-trk="balanced" aria-pressed="false">สมดุล</button><button type="button" class="seg-b" data-trk="live" aria-pressed="false">รวดเร็ว</button></div><div class="s-small" id="trkNote" style="margin-top:8px"></div></section>
 
@@ -1125,10 +1135,36 @@ const clampAll=()=>{const mw=Z.plan===4?1.7*hh():.85*hh();Z.w=Math.max(1,Math.mi
 const sync=()=>{clampAll();$('znOn').checked=Z.on;$('znPlan').value=String(Z.plan);$('znW').value=+Z.w.toFixed(2);$('znOri').value=Z.ori;$('znExt').value=+Z.ext.toFixed(2);$('znHy').value=Z.hy;draw()};
 const ch=(id,fn)=>$(id).addEventListener('change',()=>{fn();save();for(const k in PZ)delete PZ[k];ltT=0;sync()});
 ch('znOn',()=>Z.on=$('znOn').checked);ch('znPlan',()=>{Z.plan=+$('znPlan').value==6?6:4;Z.w=Z.plan===6?Math.min(Z.w,.85*hh()):Z.w});ch('znW',()=>Z.w=+$('znW').value||Z.w);ch('znOri',()=>Z.ori=+$('znOri').value||0);ch('znExt',()=>Z.ext=+$('znExt').value||0);ch('znHy',()=>Z.hy=+$('znHy').value||0);
+window.__zoneCfg=()=>({Z:Z,N:N(),nm:nm,hh:hh});window.__zoneChanged=()=>{};
 sync();
 setInterval(()=>{const g=$('znDots');if(!g||!$('znSvg').offsetParent)return;let h='';try{const rmax=1.7*hh(),sc=108/Math.max(rmax,Z.w*(Z.plan===6?1:.5)+1);(ltC||[]).forEach(t=>{if(t.px==null||!t.active)return;const x=t.px,y=t.py;/* tag point in plan frame, then rotate back to the picture frame */const a=rad(Z.ori),X=120+(x*Math.cos(a)+y*Math.sin(a))*sc,Y=120-(-x*Math.sin(a)+y*Math.cos(a))*sc;h+='<circle cx="'+X.toFixed(1)+'" cy="'+Y.toFixed(1)+'" r="3.2" fill="'+(colors[t.epc]||'#ffd48a')+'" stroke="#000" stroke-width=".6"><title>'+escH(names[t.epc]||t.epc)+' · โซน '+t.zone+'</title></circle>'})}catch(e){}g.innerHTML=h},700);
 window.addEventListener('storage',()=>{});
 })();
+
+/* ---- push the zone plan to the ATR7000 as DIRECTIONALITY operating mode (Zebra IoT Connector local REST) ---- */
+(function(){const $=id=>document.getElementById(id);if(!$('dzSet'))return;
+const FT=3.28084,r1=x=>Math.round(x*10)/10;const lg=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+$('dzHost').value=lg('atr_dz_host');$('dzUser').value=lg('atr_dz_user');$('dzBeam').value=lg('atr_dz_beam')||'DEFAULT';
+const build=()=>{const c=window.__zoneCfg(),Z=c.Z,rh=r1(readerH*FT),th=r1(tagFloorH*FT),W=r1(Z.w*FT),ex=r1(Z.ext*FT),errs=[];
+if(rh<10||rh>20)errs.push('ความสูง reader ต้องอยู่ 10–20 ฟุต (3.05–6.10 ม.) ตอนนี้ '+rh+' ฟุต');
+if(th<0||th>rh-6)errs.push('ความสูงแท็กต้องไม่เกิน ความสูง reader − 6 ฟุต (ตอนนี้แท็ก '+th+' ฟุต)');
+const lo=Z.plan===6?4:8,hi=Z.plan===6?14:28;if(W<lo||W>hi)errs.push('ความกว้างโซนในต้องอยู่ '+lo+'–'+hi+' ฟุต ('+r1(lo/FT)+'–'+r1(hi/FT)+' ม.) ตอนนี้ '+W+' ฟุต');
+const names=Array.from({length:c.N},(_,i)=>c.nm(i));
+const body={type:'DIRECTIONALITY',modeSpecificSettings:{basicConfig:{readerHeight:rh,tagHeight:th,orientation:Z.ori%360,zonePlan:Z.plan,innerZoneWidth:W,zoneExtension:ex,beamConfig:{density:{type:$('dzBeam').value}},zoneNames:names},advancedConfig:{report_new:true,report_transition:true,report_timed_out:true,report_update_duration_seconds:-1,hysteresis_feet:r1(Z.hy*FT)}}};
+return {body,errs}};
+const show=()=>{const b=build();$('dzJson').textContent=JSON.stringify(b.body,null,2)+(b.errs.length?'\n\n// ผิดเงื่อนไข:\n// '+b.errs.join('\n// '):'');return b};
+['znOn','znPlan','znW','znOri','znExt','znHy','dzBeam'].forEach(i=>$(i)&&$(i).addEventListener('change',()=>{try{localStorage.setItem('atr_dz_beam',$('dzBeam').value)}catch(e){}setTimeout(show,50)}));
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('zn-nm'))setTimeout(show,50)});
+const msg=(t,ok)=>{$('dzMsg').textContent=t;$('dzMsg').style.color=ok===false?'#ff9aa5':ok?'#7ff3dc':''};
+let busy=false;const call=async(op,body,label)=>{if(busy)return;const host=$('dzHost').value.trim(),user=$('dzUser').value.trim(),password=$('dzPass').value;if(!host||!user||!password){msg('ใส่ที่อยู่ ผู้ใช้ และรหัสผ่านของ reader ก่อน',false);return}
+try{localStorage.setItem('atr_dz_host',host);localStorage.setItem('atr_dz_user',user)}catch(e){}busy=true;msg('กำลัง'+label+'…');
+try{const r=await fetch('/zebra-rest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,host,user,password,body})}),j=await r.json();if(j.ok){msg('✓ '+label+'สำเร็จ'+(op==='get'?' · โหมดตอนนี้: '+JSON.stringify(j.result).slice(0,600):''),true);if(op==='get')$('dzJson').textContent=JSON.stringify(j.result,null,2)}else msg('✗ '+(j.msg||'ไม่สำเร็จ'),false)}catch(e){msg('✗ ติดต่อ bridge ไม่ได้ (ต้องเปิดหน้านี้ผ่าน bridge ที่ http://localhost:18080)',false)}busy=false};
+const two=(id,txt,fn)=>{const b=$(id),o=b.textContent;b.addEventListener('click',()=>{if(!b.dataset.c){b.dataset.c='1';b.textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{delete b.dataset.c;b.textContent=o},3500);return}delete b.dataset.c;b.textContent=o;fn()})};
+$('dzGet').addEventListener('click',()=>call('get',null,'อ่านโหมด'));
+two('dzSet','',()=>{const b=show();if(b.errs.length){msg('✗ '+b.errs.join(' · '),false);return}call('set',b.body,'ส่งค่า Directionality')});
+two('dzStart','',()=>call('start',null,'เริ่มอ่าน'));$('dzStop').addEventListener('click',()=>call('stop',null,'หยุดอ่าน'));
+two('dzSimple','',()=>call('set',{type:'SIMPLE'},'ตั้งกลับเป็นโหมดปกติ'));
+show()})();
 setMode('MOCK');navSetup();render();openWs(true);})();
 </script>
 

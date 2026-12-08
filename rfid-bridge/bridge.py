@@ -441,6 +441,27 @@ async def http_handler(reader, writer):
                 nets = local_subnets()
                 readers = await scan_readers(nets)
                 respond(writer, 200, {"ok": True, "nets": nets, "readers": readers})
+        elif method == "POST" and path == "/zebra-rest":
+            if not peer or peer[0] not in ("127.0.0.1", "::1"):
+                respond(writer, 403, {"ok": False, "msg": "ตั้งค่าได้จากเครื่องนี้เท่านั้น"})
+            else:
+                import zrest
+                try:
+                    req = json.loads(body.decode("utf-8") or "{}")
+                    user, pw = req.get("user") or "", req.get("password") or ""
+                    if not (user and pw):
+                        try:
+                            import rm as _rm
+                            c = _rm.load_conf()
+                            user, pw = user or c["user"], pw or c["password"]
+                        except Exception:
+                            pass
+                    host = req.get("host") or CFG.get("llrp_host") or ""
+                    res = await asyncio.get_running_loop().run_in_executor(
+                        None, lambda: zrest.run(req.get("op"), host, user, pw, req.get("body")))
+                    respond(writer, 200, {"ok": True, "result": res})
+                except (zrest.ZError, ValueError) as ex:
+                    respond(writer, 200, {"ok": False, "msg": str(ex)})
         elif method == "GET" and path == "/health":
             respond(writer, 200, {"ok": True, "ws_clients": len(clients), "uptime_s": int(time.time() - stats["started"]), **stats})
         elif method == "GET" and path == "/state":
