@@ -27,7 +27,7 @@ _CTX.check_hostname = False          # the reader presents a self-signed certifi
 _CTX.verify_mode = ssl.CERT_NONE
 
 
-def _do(host, path, method="GET", headers=None, body=None, timeout=10):
+def _do(host, path, method="GET", headers=None, body=None, timeout=30):
     data = None if body is None else json.dumps(body).encode("utf-8")
     h = dict(headers or {})
     if data is not None:
