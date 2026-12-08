@@ -1069,7 +1069,7 @@ setMode('MOCK');navSetup();render();openWs(true);})();
     $('rcLlrpPort').value=c.llrp_port||'';
     $('rcHttp').value=c.http_port;
     $('rcWs').value=c.ws_port;
-    $('rcList').innerHTML=[...new Set([...history(),...(c.saved?[c.llrp_host]:[])])].map(ip=>'<option value="'+esc(ip)+'">').join('');
+    $('rcList').innerHTML='';/* the dropdown lists only readers found on the network */
 
     const portNow=()=>$('rcLlrpPort').value?Number($('rcLlrpPort').value):($('rcTls').checked?5085:5084);
     const iot=()=>{$('rcIot').innerHTML='URL สำหรับ IoT Connector: <b>http://'+esc($('rcLocal').value||'<IP เครื่อง>')+':'+esc($('rcHttp').value||'<พอร์ต>')+'/rfid</b>'};
@@ -1083,6 +1083,7 @@ setMode('MOCK');navSetup();render();openWs(true);})();
       const box=$('rcScanList');box.style.color='#cfe9ef';box.textContent='กำลังค้นหา reader ใน network… (ประมาณ 5–10 วินาที)';
       fetch('/scan-readers').then(r=>r.json()).then(j=>{
         const found=j.readers||[],nets=(j.nets||[]).map(n=>n+'.x').join(', ');
+        $('rcList').innerHTML=[...new Set(found.map(x=>x.ip))].map(ip=>'<option value="'+esc(ip)+'">').join('');
         if(!found.length){box.style.color='#ffd08a';box.textContent='ไม่พบ reader ที่เปิด LLRP ในวง '+(nets||'นี้')+' — ตรวจสาย/ไฟ reader แล้วกดค้นหาใหม่';return}
         box.style.color='#e3f4f6';
         box.innerHTML='<div style="opacity:.75;margin-bottom:6px">พบ reader ใน network (กดเลือก):</div>'+found.map(x=>'<button type="button" class="button small rc-found" data-ip="'+esc(x.ip)+'" data-port="'+x.port+'" style="margin:0 6px 6px 0">'+esc(x.ip)+' · พอร์ต '+x.port+'</button>').join('');

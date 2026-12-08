@@ -526,8 +526,11 @@ async def scan_readers(nets, ports=(5084, 5085), timeout=0.8, concurrency=96):
     """TCP-probe every host of the given /24 networks for LLRP ports (no LLRP messages are sent)"""
     sem = asyncio.Semaphore(concurrency)
     found = []
+    own = set(local_ipv4s())  # this PC is not a reader
 
     async def probe(ip, port):
+        if ip in own:
+            return
         async with sem:
             try:
                 _r, w = await asyncio.wait_for(asyncio.open_connection(ip, port), timeout)
