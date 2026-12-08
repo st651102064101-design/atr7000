@@ -28,8 +28,28 @@ from pathlib import Path
 import llrp
 import rm
 
-HTTP_PORT = 8080
-WS_PORT = 8765
+CONFIG_FILE = Path(__file__).with_name("bridge_config.json")
+DEFAULT_CONFIG = {"llrp_host": "192.168.50.100", "llrp_tls": True, "llrp_port": None,
+                  "http_port": 18080, "ws_port": 8765}
+
+
+def load_config():
+    """bridge_config.json (written by the Settings page at /config). Missing or bad file -> defaults."""
+    cfg = dict(DEFAULT_CONFIG)
+    try:
+        with open(CONFIG_FILE, encoding="utf-8") as f:
+            d = json.load(f)
+        if isinstance(d, dict):
+            cfg.update({k: v for k, v in d.items() if k in DEFAULT_CONFIG})
+    except (OSError, ValueError):
+        pass
+    return cfg
+
+
+CFG = load_config()
+HTTP_PORT = int(os.environ.get("ATR7000_HTTP_PORT", CFG["http_port"]))
+WS_PORT = int(os.environ.get("ATR7000_WS_PORT", CFG["ws_port"]))
+PAGE_FILE = Path(__file__).resolve().parent.parent / "web" / "ATR7000_Floor_360_RFID_Test_Lab.html"
 HOST = "0.0.0.0"
 RAW_LOG = Path(__file__).with_name("raw_payloads.jsonl")
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
@@ -378,6 +398,32 @@ async def http_handler(reader, writer):
         if method == "OPTIONS":
             writer.write(b"HTTP/1.1 204 No Content\r\nAccess-Control-Allow-Origin: *\r\n"
                          b"Access-Control-Allow-Headers: *\r\nAccess-Control-Allow-Methods: *\r\nContent-Length: 0\r\n\r\n")
+        elif method == "GET" and path in ("/", "/index.html"):
+            page = PAGE_FILE.read_bytes().decode("utf-8").replace(
+                "window.ATR_BRIDGE=null;",
+                "window.ATR_BRIDGE={http:%d,ws:%d};" % (HTTP_PORT, WS_PORT), 1)
+            body = page.encode("utf-8")
+            writer.write(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n"
+                          "Content-Length: %d\r\nConnection: close\r\n\r\n" % len(body)).encode() + body)
+        elif method == "GET" and path == "/config":
+            body = CONFIG_PAGE.encode("utf-8")
+            writer.write(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n"
+                          "Content-Length: %d\r\nConnection: close\r\n\r\n" % len(body)).encode() + body)
+        elif method == "GET" and path == "/settings":
+            respond(writer, 200, dict(CFG, http_port_running=HTTP_PORT, ws_port_running=WS_PORT))
+        elif method == "POST" and path == "/config":
+            if not peer or peer[0] not in ("127.0.0.1", "::1"):
+                respond(writer, 403, {"ok": False, "error": "ตั้งค่าได้จากเครื่องนี้เท่านั้น"})
+            else:
+                try:
+                    new = validate_config(json.loads(body.decode("utf-8") or "{}"))
+                    save_config(new)
+                    respond(writer, 200, {"ok": True, "http_port": new["http_port"], "restarting": True})
+                    await writer.drain()
+                    asyncio.get_running_loop().call_later(1.0, restart_self)
+                    return
+                except ValueError as ex:
+                    respond(writer, 400, {"ok": False, "error": str(ex)})
         elif method == "GET" and path == "/health":
             respond(writer, 200, {"ok": True, "ws_clients": len(clients), "uptime_s": int(time.time() - stats["started"]), **stats})
         elif method == "GET" and path == "/state":
@@ -427,6 +473,79 @@ async def http_handler(reader, writer):
         writer.close()
 
 
+def validate_config(req):
+    import ipaddress
+    out = dict(CFG)
+    try:
+        ipaddress.ip_address(str(req.get("llrp_host", "")).strip())
+    except ValueError:
+        raise ValueError("IP ของ reader ไม่ถูกต้อง")
+    out["llrp_host"] = str(req["llrp_host"]).strip()
+    out["llrp_tls"] = bool(req.get("llrp_tls"))
+    lp = req.get("llrp_port")
+    out["llrp_port"] = None if lp in (None, "") else int(lp)
+    for k in ("http_port", "ws_port"):
+        v = int(req.get(k, out[k]))
+        if not 1024 <= v <= 65535:
+            raise ValueError("พอร์ตต้องอยู่ระหว่าง 1024-65535")
+        out[k] = v
+    if out["http_port"] == out["ws_port"]:
+        raise ValueError("พอร์ต HTTP และ WebSocket ต้องไม่ซ้ำกัน")
+    if out["llrp_port"] is not None and not 1 <= out["llrp_port"] <= 65535:
+        raise ValueError("พอร์ต LLRP ไม่ถูกต้อง")
+    return out
+
+
+def save_config(cfg):
+    tmp = str(CONFIG_FILE) + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, CONFIG_FILE)
+
+
+def restart_self():
+    """re-run this bridge with the same arguments so the saved ports and reader IP take effect"""
+    print("[config] restarting bridge to apply settings")
+    sys.stdout.flush()
+    os.execv(sys.executable, [sys.executable] + sys.argv)
+
+
+CONFIG_PAGE = """<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ตั้งค่า ATR7000 Bridge</title><style>
+body{font-family:Tahoma,sans-serif;max-width:560px;margin:24px auto;padding:0 16px;color:#1d2433}
+h1{font-size:22px;color:#0b6bcb}label{display:block;margin-top:14px;font-weight:bold}
+input[type=text],input[type=number]{width:100%;padding:8px;font-size:16px;box-sizing:border-box;margin-top:4px}
+.hint{color:#5b6475;font-size:13px}button{margin-top:20px;padding:10px 18px;font-size:16px;background:#0b6bcb;color:#fff;border:0;border-radius:4px}
+#msg{margin-top:14px;font-weight:bold}</style></head><body>
+<h1>ตั้งค่า ATR7000 Bridge</h1>
+<p class="hint">บันทึกแล้วโปรแกรมจะเริ่มใหม่อัตโนมัติ ตั้งค่าได้จากเครื่องนี้เท่านั้น</p>
+<label>IP ของ reader (ATR7000)<input id="llrp_host" type="text" placeholder="เช่น 192.168.50.100"></label>
+<label><input id="llrp_tls" type="checkbox" style="width:auto"> ใช้ TLS (พอร์ต 5085) ถ้าไม่ติ๊ก ใช้ plain (พอร์ต 5084)</label>
+<label>พอร์ต LLRP (เว้นว่างเพื่อใช้ค่ามาตรฐาน)<input id="llrp_port" type="number" min="1" max="65535"></label>
+<label>พอร์ตรับข้อมูล HTTP (ค่าเดิม 8080 ใช้ไม่ได้หน้างาน ค่าเริ่มต้นใหม่ 18080)<input id="http_port" type="number" min="1024" max="65535"></label>
+<label>พอร์ต WebSocket (หน้าจอรับ tag)<input id="ws_port" type="number" min="1024" max="65535"></label>
+<button id="save">บันทึกและเริ่มใหม่</button>
+<p id="msg"></p>
+<p class="hint"><a id="openLab" href="/">เปิดหน้าทดสอบ</a></p>
+<script>
+const $=id=>document.getElementById(id);
+fetch('/settings').then(r=>r.json()).then(c=>{
+  $('llrp_host').value=c.llrp_host;$('llrp_tls').checked=!!c.llrp_tls;
+  $('llrp_port').value=c.llrp_port||'';$('http_port').value=c.http_port;$('ws_port').value=c.ws_port;
+});
+$('save').onclick=async()=>{
+  const body={llrp_host:$('llrp_host').value.trim(),llrp_tls:$('llrp_tls').checked,
+    llrp_port:$('llrp_port').value?Number($('llrp_port').value):null,
+    http_port:Number($('http_port').value),ws_port:Number($('ws_port').value)};
+  const r=await fetch('/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json();
+  if(!j.ok){$('msg').textContent='✗ '+j.error;return}
+  $('msg').textContent='✓ บันทึกแล้ว กำลังเริ่มใหม่…';
+  setTimeout(()=>{location.href='http://'+location.hostname+':'+j.http_port+'/config'},4000);
+};
+</script></body></html>"""
+
+
 def emit_sync(obj):
     """Push one event to every WebSocket client right now (used by the LLRP stream)."""
     stats["tags"] += 1
@@ -450,6 +569,8 @@ async def main():
     http = await asyncio.start_server(http_handler, HOST, HTTP_PORT)
     ws = await asyncio.start_server(ws_handler, HOST, WS_PORT)
     print("ATR7000 RFID Bridge")
+    print("  Test page     : http://localhost:%d/" % HTTP_PORT)
+    print("  Settings      : http://localhost:%d/config" % HTTP_PORT)
     print("  HTTP receiver : http://<this-pc-ip>:%d/rfid   (set this in ATR7000 IoT Connector)" % HTTP_PORT)
     print("  WebSocket     : ws://localhost:%d              (set this in the HTML page)" % WS_PORT)
     print("  Raw log       : %s" % RAW_LOG)
@@ -461,9 +582,9 @@ async def main():
         # LLRP is a client connection initiated by this bridge. Keep the reader
         # address explicit so a stale address cannot silently reconnect to a
         # different unit (or appear to lock out the PC's own IP).
-        host = arg("--llrp-host", os.environ.get("ATR7000_LLRP_HOST", "192.168.50.100"))
-        tls = "--llrp-plain" not in sys.argv
-        port = int(arg("--llrp-port", "5085" if tls else "5084"))   # reader defaults: 5085 secure, 5084 plain
+        host = arg("--llrp-host", os.environ.get("ATR7000_LLRP_HOST", CFG["llrp_host"]))
+        tls = "--llrp-plain" not in sys.argv and bool(CFG["llrp_tls"])
+        port = int(arg("--llrp-port", CFG["llrp_port"] or (5085 if tls else 5084)))   # reader defaults: 5085 secure, 5084 plain
         print("  LLRP          : %s:%d (%s) antennas %s-%s  [--no-llrp to disable]" % (host, port, "TLS" if tls else "plain", a, b))
         dwell = int(arg("--dwell", "20"))
         print("  LLRP dwell    : %d ms per beam (--dwell N, 0 = reader default)" % dwell)

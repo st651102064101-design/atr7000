@@ -10,9 +10,9 @@ Bridge options: `--llrp-host H`, `--llrp-port P`, `--llrp-plain` (port 5084, onl
 Zebra ATR7000 (Zebra IoT Connector, HTTP POST) -> `rfid-bridge/bridge.py` -> WebSocket -> `web/ATR7000_Floor_360_RFID_Test_Lab.html`.
 
 ## Run
-1. Reader: Communication > Zebra IoT Connector > Configuration, endpoint type HTTP POST, URL `http://<this-pc-ip>:8080/rfid`.
+1. Reader: Communication > Zebra IoT Connector > Configuration, endpoint type HTTP POST, URL `http://<this-pc-ip>:18080/rfid`.
 2. Reader: Operating Mode = Simple, Tag Metadata RSSI + ANTENNA (+ SEEN_COUNT), Report Filter type PER_ANTENNA, enable the LHCP ports 301-397.
-3. PC: `python rfid-bridge/bridge.py` (Python 3.8+, no dependencies). Allow TCP 8080 in the firewall.
+3. PC: `python rfid-bridge/bridge.py` (Python 3.8+, no dependencies). Allow TCP 18080 in the firewall.
 4. Open `web/ATR7000_Floor_360_RFID_Test_Lab.html` in a browser. It connects to `ws://localhost:8765` automatically.
 
 Bridge endpoints: `POST /rfid`, `POST /simulate`, `GET /health`, `GET /last`. Raw payloads are logged to `rfid-bridge/raw_payloads.jsonl` (git-ignored).
@@ -31,3 +31,10 @@ See `docs/FAQ-TH.md`: installation, LAN/IP/ports, connection direction, language
 - `docs/zebra/` Zebra manuals used for this project (ATR7000 Integration Guide, LLRP interface control guide, SDK guides)
 
 Not in git: the 198 MB firmware zip `FX-ATR-4-0-48-0.zip` (over GitHub's 100 MB limit) and the internal `RFID ATR.pdf` training deck (it contains demo credentials).
+
+## ติดตั้งแบบดับเบิลคลิก
+
+- **macOS:** ดับเบิลคลิก `rfid-bridge/start-bridge-mac.command`
+- **Windows:** ดับเบิลคลิก `rfid-bridge/start-bridge-windows.bat` (คลิกขวาเลือก Run as administrator ครั้งแรกเพื่อเปิด firewall อัตโนมัติ)
+
+หลังเปิดโปรแกรม หน้าตั้งค่าจะขึ้นที่ `http://localhost:18080/config` ตั้ง IP ของ reader และพอร์ตได้จากหน้านี้ แล้วกดบันทึก โปรแกรมจะเริ่มใหม่เอง หน้าทดสอบอยู่ที่ `http://localhost:18080/`

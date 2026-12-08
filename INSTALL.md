@@ -35,10 +35,10 @@ In the reader web UI (log in yourself):
 
 ## 4. Allow the network ports on the PC
 
-The WebSocket (8765) is only used on this PC. TCP 8080 is needed only for the IoT Connector (HTTP POST) path.
+The WebSocket (8765) is only used on this PC. TCP 18080 is needed only for the IoT Connector (HTTP POST) path.
 
 ```powershell
-New-NetFirewallRule -DisplayName "ATR7000 bridge 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow
+New-NetFirewallRule -DisplayName "ATR7000 bridge 18080" -Direction Inbound -Protocol TCP -LocalPort 18080 -Action Allow
 ```
 
 Run it in an administrator PowerShell, or add the rule by hand in Windows Defender Firewall.
@@ -90,7 +90,7 @@ Open `web/ATR7000_Floor_360_RFID_Test_Lab.html` in the browser. It connects to `
 
 ## 7. Alternative: IoT Connector HTTP POST (batched about every 2.4 s)
 
-1. Reader: Communication > Zebra IoT Connector > Configuration, endpoint type HTTP POST, URL `http://<pc-ip>:8080/rfid`, map it to the Tag Data and Management Events interfaces.
+1. Reader: Communication > Zebra IoT Connector > Configuration, endpoint type HTTP POST, URL `http://<pc-ip>:18080/rfid`, map it to the Tag Data and Management Events interfaces.
 2. Reader: Operating Mode = Simple, Tag Metadata RSSI + ANTENNA (+ SEEN_COUNT), Report Filter Duration 0, type PER_ANTENNA.
 3. PC: `python bridge.py --no-llrp`
 
@@ -99,8 +99,8 @@ To go back to LLRP, set both interfaces to `None` again and run `python bridge.p
 ## 8. Check it works
 
 ```powershell
-curl http://localhost:8080/health
-curl http://localhost:8080/last
+curl http://localhost:18080/health
+curl http://localhost:18080/last
 ```
 
 Test without a reader (synthetic read). The request needs a JSON body; without one the result is `tags: 0`.
@@ -108,14 +108,14 @@ Test without a reader (synthetic read). The request needs a JSON body; without o
 macOS / Linux:
 
 ```bash
-curl -X POST http://localhost:8080/simulate -H "Content-Type: application/json" \
+curl -X POST http://localhost:18080/simulate -H "Content-Type: application/json" \
   -d '{"epc":"E2801160600002054A3F1234","beam_id":10,"rssi":-50}'
 ```
 
 Windows PowerShell (use `curl.exe`, and escape the quotes):
 
 ```powershell
-curl.exe -X POST http://localhost:8080/simulate -H "Content-Type: application/json" -d "{\"epc\":\"E2801160600002054A3F1234\",\"beam_id\":10,\"rssi\":-50}"
+curl.exe -X POST http://localhost:18080/simulate -H "Content-Type: application/json" -d "{\"epc\":\"E2801160600002054A3F1234\",\"beam_id\":10,\"rssi\":-50}"
 ```
 
 Expected: `{"ok": true, "tags": 1}`
@@ -128,7 +128,7 @@ Expected: `{"ok": true, "tags": 1}`
 | Connected but no tag reads | tag outside the beam cone, ports 301-397 not enabled, tag too far for the power setting |
 | Few reads or none with `--dwell` under 15 | dwell too short, use 20 |
 | Page says offline | bridge not running, or port 8765 blocked by another program |
-| Page shows no data in HTTP POST mode | firewall blocks TCP 8080, or wrong PC IP in the endpoint URL |
+| Page shows no data in HTTP POST mode | firewall blocks TCP 18080, or wrong PC IP in the endpoint URL |
 
 Raw payloads are logged to `rfid-bridge/raw_payloads.jsonl` (git-ignored).
 
