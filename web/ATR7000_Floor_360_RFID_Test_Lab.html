@@ -974,7 +974,7 @@ if(rebooting){const m=Math.floor((Date.now()-rbStart)/1000),mm=Math.floor(m/60),
 if(!info||info.connected===false)return {k:'off',pill:'READER ไม่เชื่อมต่อ',t:'ยังไม่ได้เชื่อมต่อ reader (LLRP)',s:'bridge กำลังพยายามเชื่อมต่อใหม่ ตรวจสอบสาย/ไฟของ reader'};
 if(info.paused)return {k:'pause',pill:'READER พัก',t:'reader พักการอ่านอยู่',s:'ไม่มีข้อมูลแท็กใหม่จนกว่าจะอ่านต่อ',btn:true};
 return {k:'run',pill:'READER กำลังอ่าน'}};
-const renderState=()=>{const st=stateNow();if(pill){pill.textContent=(st.k==='run'||st.k==='pause')?'● ONLINE':'● OFFLINE';pill.dataset.s=st.k}
+const renderState=()=>{const st=stateNow();if(pill){pill.textContent=(st.k==='run'||st.k==='pause')?'ONLINE':'OFFLINE';pill.dataset.s=st.k}
 if(ban){if(st.k==='run'){ban.hidden=true}else{ban.hidden=false;ban.dataset.s=st.k;ban.textContent='';
 if(st.spin){const i=document.createElement('i');i.className='rd-spin';ban.appendChild(i)}
 const d=document.createElement('div'),b=document.createElement('b');b.textContent=st.t;d.appendChild(b);if(st.s){const sm=document.createElement('small');sm.textContent=st.s;d.appendChild(sm)}ban.appendChild(d);
