@@ -470,6 +470,14 @@ async def http_handler(reader, writer):
                     respond(writer, 200, {"ok": True, "result": res, "saved": bool(zrest.load_saved(host))})
                 except (zrest.ZError, ValueError) as ex:
                     respond(writer, 200, {"ok": False, "msg": str(ex)})
+        elif method == "POST" and path == "/restart":
+            if not peer or peer[0] not in ("127.0.0.1", "::1"):
+                respond(writer, 403, {"ok": False, "error": "รีสตาร์ตได้จากเครื่องนี้เท่านั้น"})
+            else:
+                respond(writer, 200, {"ok": True, "restarting": True})
+                await writer.drain()
+                asyncio.get_running_loop().call_later(0.8, restart_self)
+                return
         elif method == "GET" and path == "/health":
             respond(writer, 200, {"ok": True, "ws_clients": len(clients), "uptime_s": int(time.time() - stats["started"]), **stats})
         elif method == "GET" and path == "/state":

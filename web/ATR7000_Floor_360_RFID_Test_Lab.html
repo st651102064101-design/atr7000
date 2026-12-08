@@ -1217,7 +1217,7 @@ setMode('MOCK');navSetup();render();openWs(true);})();
         +'<div id="rcScanList" class="s-small"></div></div>'
       +'<div class="rc-field"><label class="s-small" for="rcLocal">IP ของเครื่องนี้ (ใช้ตั้งใน IoT Connector)</label>'
         +'<select id="rcLocal" class="inpt select">'+opt+'</select></div>'
-      +'<div class="rc-row"><button id="rcTest" class="btn" type="button">ทดสอบการเชื่อมต่อ</button><span id="rcTestMsg" class="s-small"></span></div>'
+      +'<div class="rc-row"><button id="rcTest" class="btn" type="button">ทดสอบการเชื่อมต่อ</button><button id="rcRestart" class="btn" type="button">รีสตาร์ต bridge</button><span id="rcTestMsg" class="s-small"></span></div>'
       +'<details class="rc-adv"><summary>ตั้งค่าเพิ่มเติม (ไม่จำเป็นต้องแก้)</summary>'
         +'<label class="rc-check"><input id="rcTls" class="sw" type="checkbox"><span class="s-small">ใช้ TLS (พอร์ต 5085) · ไม่ติ๊ก = plain (5084)</span></label>'
         +'<div class="rc-field"><label class="s-small" for="rcLlrpPort">พอร์ต LLRP (เว้นว่าง = ตามข้างบน)</label><input id="rcLlrpPort" class="inpt" type="number" min="1" max="65535"></div>'
@@ -1286,6 +1286,10 @@ setMode('MOCK');navSetup();render();openWs(true);})();
         .catch(()=>{t.style.color='#ff9a9a';t.textContent='ทดสอบไม่ได้ (bridge ไม่ตอบ)'});
     };
 
+    $('rcRestart').onclick=()=>{
+      const t=$('rcTestMsg');t.style.color='#cfe9ef';t.textContent='กำลังรีสตาร์ต bridge… (รอประมาณ 5–10 วินาที)';
+      fetch('/restart',{method:'POST'}).catch(()=>{});
+      let n=0;const iv=setInterval(()=>{n++;fetch('/health').then(r=>r.json()).then(()=>{clearInterval(iv);t.style.color='#7dffb0';t.textContent='✓ bridge กลับมาแล้ว กด "ทดสอบการเชื่อมต่อ" ได้เลย'}).catch(()=>{if(n>40){clearInterval(iv);t.style.color='#ff9a9a';t.textContent='ยังไม่กลับมา — ปิดแล้วเปิด start-bridge-mac.command ใหม่'}})},1500)};
     const close=()=>w.remove();
     $('rcCancel').onclick=close;
     w.addEventListener('click',e=>{if(e.target===w)close()});
