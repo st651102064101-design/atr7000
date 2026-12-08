@@ -695,7 +695,7 @@ async def main():
         tls = "--llrp-plain" not in sys.argv and bool(CFG["llrp_tls"])
         port = int(arg("--llrp-port", CFG["llrp_port"] or (5085 if tls else 5084)))   # reader defaults: 5085 secure, 5084 plain
         print("  LLRP          : %s:%d (%s) antennas %s-%s  [--no-llrp to disable]" % (host, port, "TLS" if tls else "plain", a, b))
-        dwell = int(arg("--dwell", "20"))
+        dwell = int(arg("--dwell", "15"))
         print("  LLRP dwell    : %d ms per beam (--dwell N, 0 = reader default)" % dwell)
         sess = arg("--session")
         if sess is not None:
