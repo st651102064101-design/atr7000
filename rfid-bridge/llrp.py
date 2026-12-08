@@ -57,7 +57,8 @@ TV_ANTENNA, TV_FIRST_UTC, TV_PEAK_RSSI, TV_EPC96, TV_CHANNEL = 1, 2, 6, 13, 7
 
 ROSPEC_ID = 1
 
-SETTINGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reader_settings.json")
+from paths import DATA_DIR
+SETTINGS = os.path.join(str(DATA_DIR), "reader_settings.json")
 
 
 RING_ANTS = {60: range(301, 325), 45: range(325, 349), 30: range(349, 373), 15: range(373, 397), 0: range(397, 398)}   # LHCP beams per elevation ring (ATR7000 guide, table 4)

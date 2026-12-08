@@ -16,7 +16,8 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape
 
-CONF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reader.conf")
+from paths import DATA_DIR
+CONF = os.path.join(str(DATA_DIR), "reader.conf")
 HEADER = ('<?xml version="1.0" encoding="UTF-8"?><rm:command epcglobal:creationDate="2001-12-17T09:30:47.0Z" '
           'epcglobal:schemaVersion="0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
           'xmlns:rm="urn:epcglobal:rm:xsd:1" xmlns:epcglobal="urn:epcglobal:xsd:1" xmlns:motorm="urn:motorfid:rm:xsd:1">')

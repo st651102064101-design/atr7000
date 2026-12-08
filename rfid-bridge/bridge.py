@@ -28,7 +28,8 @@ from pathlib import Path
 import llrp
 import rm
 
-CONFIG_FILE = Path(__file__).with_name("bridge_config.json")
+import paths
+CONFIG_FILE = paths.DATA_DIR / "bridge_config.json"
 DEFAULT_CONFIG = {"llrp_host": "192.168.50.100", "llrp_tls": True, "llrp_port": None,
                   "http_port": 18080, "ws_port": 8765}
 
@@ -49,9 +50,9 @@ def load_config():
 CFG = load_config()
 HTTP_PORT = int(os.environ.get("ATR7000_HTTP_PORT", CFG["http_port"]))
 WS_PORT = int(os.environ.get("ATR7000_WS_PORT", CFG["ws_port"]))
-PAGE_FILE = Path(__file__).resolve().parent.parent / "web" / "ATR7000_Floor_360_RFID_Test_Lab.html"
+PAGE_FILE = (paths.BUNDLE_DIR / "web" if paths.FROZEN else paths.HERE.parent / "web") / "ATR7000_Floor_360_RFID_Test_Lab.html"
 HOST = "0.0.0.0"
-RAW_LOG = Path(__file__).with_name("raw_payloads.jsonl")
+RAW_LOG = paths.DATA_DIR / "raw_payloads.jsonl"
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 
 clients = set()
@@ -351,7 +352,7 @@ async def read_body(reader, hdr):
     return await reader.readexactly(n) if n else b""
 
 
-STATE_FILE = __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "page_state.json")
+STATE_FILE = str(paths.DATA_DIR / "page_state.json")
 
 
 def load_state():
@@ -679,6 +680,10 @@ async def main():
     print("  WebSocket     : ws://localhost:%d              (set this in the HTML page)" % WS_PORT)
     print("  Raw log       : %s" % RAW_LOG)
     print("  Ctrl+C to stop\n")
+    if paths.FROZEN:
+        # packaged .exe: open the page in the browser (settings first, until the bridge has been configured)
+        import webbrowser
+        webbrowser.open("http://localhost:%d/%s" % (HTTP_PORT, "" if CONFIG_FILE.exists() else "config"))
     tasks = [http.serve_forever(), ws.serve_forever()]
     if "--no-llrp" not in sys.argv:
         a, b = arg("--ants", "301-397").split("-")

@@ -13,3 +13,8 @@ rfid-bridge/page_state.json
 
 # per-site bridge settings written by the /config page (reader IP and ports)
 rfid-bridge/bridge_config.json
+
+# packaging output
+rfid-bridge/build/
+rfid-bridge/dist/
+rfid-bridge/*.spec

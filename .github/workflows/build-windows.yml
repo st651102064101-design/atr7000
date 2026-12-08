@@ -1,0 +1,56 @@
+name: build-windows
+
+# Builds ATR7000Bridge.exe and the ATR7000Bridge-Setup-<version>.exe installer on Windows.
+# Runs on a version tag (v1.0.0 ...) or by hand from the Actions tab; the tag build also attaches the files to a release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PyInstaller
+        run: python -m pip install pyinstaller
+
+      - name: Build ATR7000Bridge.exe
+        working-directory: rfid-bridge
+        run: >
+          python -m PyInstaller --onefile --clean --name ATR7000Bridge
+          --add-data "..\web\ATR7000_Floor_360_RFID_Test_Lab.html;web"
+          bridge.py
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $ver = "${{ github.ref_name }}".TrimStart("v")
+          if (-not $ver -or $ver -notmatch '^\d') { $ver = "0.0.0-dev" }
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=$ver" "rfid-bridge\installer\ATR7000Bridge.iss"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ATR7000Bridge-windows
+          path: |
+            rfid-bridge/dist/ATR7000Bridge.exe
+            rfid-bridge/dist/ATR7000Bridge-Setup-*.exe
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            rfid-bridge/dist/ATR7000Bridge.exe
+            rfid-bridge/dist/ATR7000Bridge-Setup-*.exe
