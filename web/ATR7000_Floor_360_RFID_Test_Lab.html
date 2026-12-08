@@ -967,13 +967,13 @@ show()})();
 (function(){const sl=$('updSlider'),num=$('updNum'),val=$('updVal'),note=$('updNote');if(!sl)return;
 const MIN=0.01,MAX=1000,K=Math.log(MAX/MIN)/1000;const toMs=p=>MIN*Math.exp(K*p),toPos=m=>Math.round(Math.log(m/MIN)/K);
 const fmt=m=>(m<1?m.toFixed(2):m<10?m.toFixed(1):Math.round(m))+' ms';
-let ms=100;try{const v=parseFloat(localStorage.getItem('atr_upd'));if(v>=MIN&&v<=MAX)ms=v}catch(e){}
+let ms=0.1;try{const v=parseFloat(localStorage.getItem('atr_upd_v2'));if(v>=MIN&&v<=MAX)ms=v}catch(e){}
 const SM0={move:SMOOTH.move,still:SMOOTH.still};let predPref=PRED.on;
 const apply=(m,save)=>{ms=Math.min(MAX,Math.max(MIN,m));LK.interval=ms;UPD_C=Math.min(30,ms);INST=ms<16.7;SMOOTH.move=INST?.25:SM0.move;SMOOTH.still=INST?.25:SM0.still;PRED.on=predPref;for(const k in lks)lks[k].t=0;ltT=0;
 sl.value=toPos(ms);if(document.activeElement!==num)num.value=+ms.toPrecision(3);val.textContent=fmt(ms);
 document.querySelectorAll('[data-upd]').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(parseFloat(b.dataset.upd)-ms)<1e-9)));
 const real=Math.max(ms,16.7);note.textContent=ms<16.7?'โหมดตอบสนองเร็วที่สุด (ต่ำกว่า ~16 ms = ทุกเฟรมของจอ): วาดทุกเฟรมของจอ คำนวณจากการอ่านราว 0.2 วินาทีล่าสุด ตำแหน่งใหม่ที่ไม่เคยอยู่ตามทันที แต่การสลับกลับไปที่เดิมหรือแท็กชิด reader ต้องคงอยู่ 0.25–0.35 วินาทีจึงจะย้าย (กันสั่น) หมายเหตุ: ค่า ms คือรอบวาดภาพ ไม่ใช่ความหน่วงของ reader ซึ่งกวาดบีมครบรอบราว 2 วินาที':'คำนวณตำแหน่งใหม่ทุก '+fmt(ms)+' (ประมาณ '+(1000/real).toFixed(ms>=100?0:1)+' ครั้ง/วินาที) ค่ามาก = ตำแหน่งคงที่และใช้ทรัพยากรน้อย ค่าน้อย = ตอบสนองเร็วขึ้น';
-if(save)try{localStorage.setItem('atr_upd',String(ms))}catch(e){}};
+if(save)try{localStorage.setItem('atr_upd_v2',String(ms))}catch(e){}};
 sl.addEventListener('input',()=>apply(toMs(+sl.value),true));
 num.addEventListener('change',()=>{const v=parseFloat(num.value);if(v>0)apply(v,true);else apply(ms,false)});
 document.querySelectorAll('[data-upd]').forEach(b=>b.addEventListener('click',()=>apply(parseFloat(b.dataset.upd),true)));
