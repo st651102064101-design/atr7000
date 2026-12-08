@@ -318,7 +318,7 @@ body.sb-collapsed .sidebar{width:0!important;flex-basis:0!important;padding-left
 <button type="button" class="button face-btn" data-face="0" aria-pressed="false" style="min-height:64px;line-height:1.3">⬆ หันออกจากฉัน<br><small style="opacity:.75">หน้าเครื่องหันไปทางผนัง/ด้านหน้า</small></button>
 <button type="button" class="button face-btn" data-face="270" aria-pressed="false" style="min-height:64px;line-height:1.3">⬅ หันไปทางซ้ายมือฉัน</button>
 <button type="button" class="button face-btn" data-face="90" aria-pressed="false" style="min-height:64px;line-height:1.3">➡ หันไปทางขวามือฉัน</button></div>
-<div class="st-txt" style="margin:16px 0 8px"><b>ขั้นที่ 2 · ทดสอบซ้าย-ขวา</b><small>ยืนหน้าเครื่อง ถือแท็กไว้ทางซ้ายมือของคุณ ใกล้ตัวเครื่อง ประมาณ 1–2 เมตร ดูที่เรดาร์ว่าจุดแท็กอยู่ฝั่งซ้ายหรือไม่</small></div>
+<div class="s-small" id="faceNow" style="margin:8px 0 0;font-weight:700;color:#7ff3dc">ยังไม่ได้เลือก</div><div class="st-txt" style="margin:16px 0 8px"><b>ขั้นที่ 2 · ทดสอบซ้าย-ขวา</b><small>ยืนหน้าเครื่อง ถือแท็กไว้ทางซ้ายมือของคุณ ใกล้ตัวเครื่อง ประมาณ 1–2 เมตร ดูที่เรดาร์ว่าจุดแท็กอยู่ฝั่งซ้ายหรือไม่</small></div>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button type="button" class="button primary" id="orientOk" style="min-height:52px">✓ จุดอยู่ซ้ายถูกแล้ว</button><button type="button" class="button" id="orientFlip" style="min-height:52px">✗ อยู่ขวา (กลับกัน)<br><small style="opacity:.75">กดแล้วระบบสลับซ้าย-ขวาให้</small></button></div>
 <div class="s-small" id="orientNote" style="margin-top:8px"></div>
 <details style="margin-top:14px"><summary style="cursor:pointer;opacity:.8">ขั้นสูง · วิธีเทียบอัตโนมัติ (ไม่จำเป็น)</summary>
@@ -1340,7 +1340,12 @@ document.addEventListener('change',e=>{
 </script>
 <script>
 (function(){const $=id=>document.getElementById(id);const n=$('orientNote');if(!$('orientFlip'))return;
-$('orientOk').addEventListener('click',()=>{n.textContent='✓ ตั้งค่าเสร็จแล้ว ไม่ต้องทำอะไรเพิ่ม';n.style.color='#7ff3dc'});
-$('orientFlip').addEventListener('click',()=>{const r=$('revBtn');if(r)r.click();n.textContent='สลับซ้าย-ขวาให้แล้ว ลองถือแท็กทางซ้ายอีกครั้ง ถ้าจุดอยู่ซ้ายให้กด "จุดอยู่ซ้ายถูกแล้ว"';n.style.color=''})})();
+const FACE={180:'⬇ หันมาทางฉัน',0:'⬆ หันออกจากฉัน',270:'⬅ หันไปทางซ้ายมือฉัน',90:'➡ หันไปทางขวามือฉัน'};
+const hi=el=>{document.querySelectorAll('.face-btn,#orientOk,#orientFlip').forEach(b=>{const on=b===el;b.classList.toggle('primary',on);b.setAttribute('aria-pressed',String(on))})};
+const mark=(el,txt)=>{hi(el);const fn=$('faceNow');if(fn&&txt)fn.textContent=txt};
+document.querySelectorAll('.face-btn').forEach(b=>b.addEventListener('click',()=>mark(b,'✓ เลือกแล้ว: '+FACE[+b.dataset.face]+' (ถ้าไม่ตรง กดปุ่มอื่นได้)')));
+$('orientOk').addEventListener('click',()=>{mark($('orientOk'));n.textContent='✓ ตั้งค่าเสร็จแล้ว ไม่ต้องทำอะไรเพิ่ม';n.style.color='#7ff3dc'});
+$('orientFlip').addEventListener('click',()=>{mark($('orientFlip'));const r=$('revBtn');if(r)r.click();n.textContent='สลับซ้าย-ขวาให้แล้ว (กดสลับ 1 ครั้ง) ลองถือแท็กทางซ้ายอีกครั้ง แล้วกด "จุดอยู่ซ้ายถูกแล้ว"';n.style.color=''});
+})();
 </script>
 </body></html>
