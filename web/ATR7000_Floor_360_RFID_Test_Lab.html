@@ -711,7 +711,7 @@ bs.forEach(b=>b.addEventListener('click',()=>{distMode=b.dataset.dist;try{localS
 if(sel)sel.addEventListener('change',()=>{scaleSel=sel.value;try{localStorage.setItem('atr_scale',scaleSel)}catch(e){}});
 {const mr=$('maxRIn');if(mr){mr.value=MAXR;syncCap();mr.addEventListener('change',()=>{let v=Number(mr.value);if(v>readCap())v=readCap();if(v>=.5&&v<=readCap()){MAXR=v;mr.value=v;try{localStorage.setItem('atr_maxr',String(v))}catch(e){}ltT=0;(function(){try{show();renderLive();drawRadar()}catch(e){}})()}else mr.value=MAXR})}}
 if(p1)p1.addEventListener('input',()=>{const v=Number(p1.value);if(v<=-10&&v>=-80){P1=v;try{localStorage.setItem('atr_p1',String(v))}catch(e){}ltT=0;show();renderLive()}});
-const cal=$('calBtnD');if(cal)cal.addEventListener('click',()=>{const t=liveTags().find(x=>x.epc===selEpc);const d=Number($('calDist').value);if(!t||t.rssiBest==null||!(d>0)){setText('rangeNote','เลือกแท็กในรายการ วางห่าง reader ตามระยะที่กรอก และรอให้ขึ้นสัญญาณก่อน');return}P1=Math.round((t.rssiBest+40*Math.log10(d))*10)/10;try{localStorage.setItem('atr_p1',String(P1))}catch(e){}ltT=0;show();setText('rangeNote','ปรับเทียบแล้ว: RSSI ที่ 1 เมตร = '+P1+' dBm (จากแท็ก '+Math.round(t.rssiBest)+' dBm ที่ '+d+' เมตร)');renderLive();alert('ปรับกำลังส่งเสร็จแล้ว\nRSSI ที่ 1 เมตร = '+P1+' dBm\n(วัดจากแท็กที่ '+d+' เมตร)')});
+const cal=$('calBtnD');if(cal)cal.addEventListener('click',()=>{const t=liveTags().find(x=>x.epc===selEpc);const d=Number($('calDist').value);if(!t||t.rssiBest==null||!(d>0)){setText('rangeNote','เลือกแท็กในรายการ วางห่าง reader ตามระยะที่กรอก และรอให้ขึ้นสัญญาณก่อน');return}P1=Math.round((t.rssiBest+40*Math.log10(d))*10)/10;try{localStorage.setItem('atr_p1',String(P1))}catch(e){}ltT=0;show();setText('rangeNote','ปรับเทียบแล้ว: RSSI ที่ 1 เมตร = '+P1+' dBm (จากแท็ก '+Math.round(t.rssiBest)+' dBm ที่ '+d+' เมตร)');renderLive()});
 show()})();
 (function(){
 /* ============ shared data helpers for the Beam / Coverage / Report pages ============ */
@@ -1135,7 +1135,7 @@ setMode('MOCK');navSetup();render();openWs(true);})();
         .then(r=>r.json()).then(j=>{
           if(!j.ok){msg('✗ '+j.error);return}
           remember(reader);
-          msg('✓ บันทึกแล้ว กำลังเริ่ม bridge ใหม่…');alert('บันทึกการตั้งค่าเรียบร้อยแล้ว\nbridge กำลังเริ่มใหม่ (ประมาณ 4 วินาที)');
+          msg('✓ บันทึกแล้ว กำลังเริ่ม bridge ใหม่…');
           setTimeout(()=>{location.href='http://'+location.hostname+':'+j.http_port+'/'},4000);
         }).catch(()=>msg('✗ บันทึกไม่สำเร็จ (ต้องเปิดจากเครื่องที่รัน bridge)'));
     };
@@ -1161,4 +1161,15 @@ document.getElementById('calBtnD2').addEventListener('click',()=>{const v=docume
   btns.forEach(b=>b.addEventListener('click',()=>{const a=+b.dataset.face;if(off){off.value=a;off.dispatchEvent(new Event('input'));off.dispatchEvent(new Event('change'))}show(a)}));
   if(off){const cur=((Math.round(+off.value/90)*90)%360+360)%360;show(cur)}
 })();
-</script></body></html>
+</script><script>
+/* after an input in the settings drawer or the connection dialog is edited and committed (change), confirm it */
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(!(t instanceof HTMLInputElement||t instanceof HTMLSelectElement))return;
+  if(!t.closest('.drawer,#rcModal')||t.id==='fltQ')return;
+  const lab=((t.closest('label,div')||{}).textContent||t.id||'').replace(/\s+/g,' ').trim().slice(0,60);
+  const val=t.type==='checkbox'?(t.checked?'เปิด':'ปิด'):(t.type==='password'?'****':t.value);
+  alert('บันทึกค่าแล้ว\n'+(lab||t.id)+'\n= '+val);
+},true);
+</script>
+</body></html>
