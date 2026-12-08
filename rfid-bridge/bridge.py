@@ -433,6 +433,13 @@ async def http_handler(reader, writer):
                 q = parse_qs(urlsplit(raw_path).query)
                 ok, msg = await test_reader((q.get("host") or [""])[0], (q.get("port") or ["5085"])[0])
                 respond(writer, 200, {"ok": ok, "msg": msg})
+        elif method == "GET" and path == "/scan-readers":
+            if not peer or peer[0] not in ("127.0.0.1", "::1"):
+                respond(writer, 403, {"ok": False, "msg": "ค้นหาได้จากเครื่องนี้เท่านั้น"})
+            else:
+                nets = local_subnets()
+                readers = await scan_readers(nets)
+                respond(writer, 200, {"ok": True, "nets": nets, "readers": readers})
         elif method == "GET" and path == "/health":
             respond(writer, 200, {"ok": True, "ws_clients": len(clients), "uptime_s": int(time.time() - stats["started"]), **stats})
         elif method == "GET" and path == "/state":
@@ -501,6 +508,37 @@ def local_ipv4s():
     except OSError:
         pass
     return ips
+
+
+def local_subnets():
+    """the /24 networks this PC is on (link-local 169.254.x.x skipped)"""
+    nets = []
+    for ip in local_ipv4s():
+        if ip.startswith("169.254."):
+            continue
+        net = ip.rsplit(".", 1)[0]
+        if net not in nets:
+            nets.append(net)
+    return nets
+
+
+async def scan_readers(nets, ports=(5084, 5085), timeout=0.8, concurrency=96):
+    """TCP-probe every host of the given /24 networks for LLRP ports (no LLRP messages are sent)"""
+    sem = asyncio.Semaphore(concurrency)
+    found = []
+
+    async def probe(ip, port):
+        async with sem:
+            try:
+                _r, w = await asyncio.wait_for(asyncio.open_connection(ip, port), timeout)
+                w.close()
+                found.append({"ip": ip, "port": port})
+            except (OSError, asyncio.TimeoutError):
+                pass
+
+    await asyncio.gather(*(probe("%s.%d" % (net, h), port)
+                           for net in nets for h in range(1, 255) for port in ports))
+    return sorted(found, key=lambda r: (tuple(int(o) for o in r["ip"].split(".")), r["port"]))
 
 
 async def test_reader(host, port):

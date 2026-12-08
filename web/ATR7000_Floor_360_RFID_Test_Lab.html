@@ -1049,6 +1049,7 @@ setMode('MOCK');navSetup();render();openWs(true);})();
       +'<h3 style="margin:0;font-size:19px">เชื่อมต่อ reader</h3>'
       +'<div style="opacity:.7;font-size:13px;margin-top:4px">กรอก 2 ช่อง แล้วกดทดสอบ</div>'
       +'<label '+field+'>1) IP ของ reader<input id="rcReader" list="rcList" value="'+esc(reader0)+'" placeholder="เช่น 192.168.3.65" '+input+'><datalist id="rcList"></datalist></label>'
+      +'<div id="rcScanList" style="margin-top:8px;font-size:14px;min-height:20px"></div><button id="rcScanBtn" type="button" class="button small" style="margin-top:4px">ค้นหาใหม่ใน network</button>'
       +'<label '+field+'>2) IP ของเครื่องนี้ (ไว้ตั้งใน IoT Connector)<select id="rcLocal" '+input+'>'
         +(ips.length?ips.map(ip=>'<option>'+esc(ip)+'</option>').join(''):'<option value="">ไม่พบ IP</option>')+'</select></label>'
       +'<div style="display:flex;gap:10px;align-items:center;margin-top:16px"><button id="rcTest" type="button" class="button small">ทดสอบการเชื่อมต่อ</button><span id="rcTestMsg" style="font-size:14px"></span></div>'
@@ -1076,6 +1077,26 @@ setMode('MOCK');navSetup();render();openWs(true);})();
     $('rcLocal').addEventListener('change',iot);
     $('rcTls').addEventListener('change',()=>{});
     iot();
+
+    /* find readers on the LAN by probing the bridge's local /24 networks for LLRP (5084 plain / 5085 TLS) */
+    const scan=()=>{
+      const box=$('rcScanList');box.style.color='#cfe9ef';box.textContent='กำลังค้นหา reader ใน network… (ประมาณ 5–10 วินาที)';
+      fetch('/scan-readers').then(r=>r.json()).then(j=>{
+        const found=j.readers||[],nets=(j.nets||[]).map(n=>n+'.x').join(', ');
+        if(!found.length){box.style.color='#ffd08a';box.textContent='ไม่พบ reader ที่เปิด LLRP ในวง '+(nets||'นี้')+' — ตรวจสาย/ไฟ reader แล้วกดค้นหาใหม่';return}
+        box.style.color='#e3f4f6';
+        box.innerHTML='<div style="opacity:.75;margin-bottom:6px">พบ reader ใน network (กดเลือก):</div>'+found.map(x=>'<button type="button" class="button small rc-found" data-ip="'+esc(x.ip)+'" data-port="'+x.port+'" style="margin:0 6px 6px 0">'+esc(x.ip)+' · พอร์ต '+x.port+'</button>').join('');
+        box.querySelectorAll('.rc-found').forEach(b=>b.onclick=()=>{
+          $('rcReader').value=b.dataset.ip;
+          $('rcTls').checked=b.dataset.port==='5085';
+          $('rcLlrpPort').value='';
+          $('rcMsg').textContent='';
+        });
+        if(!$('rcReader').value.trim()&&found.length===1){$('rcReader').value=found[0].ip;$('rcTls').checked=found[0].port===5085}
+      }).catch(()=>{box.style.color='#ff9a9a';box.textContent='ค้นหาไม่ได้ (bridge ไม่ตอบ)'});
+    };
+    $('rcScanBtn').onclick=scan;
+    scan();
 
     $('rcTest').onclick=()=>{
       const t=$('rcTestMsg'), ip=$('rcReader').value.trim();
