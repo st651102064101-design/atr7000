@@ -11,7 +11,11 @@ import json
 import re
 import ssl
 import urllib.error
+import os
 import urllib.request
+
+from paths import DATA_DIR
+SAVE = os.path.join(str(DATA_DIR), "zebra_rest.json")   # git-ignored; user/password per reader, kept only on this machine
 
 
 class ZError(Exception):
@@ -87,3 +91,37 @@ def run(op, host, user, password, body=None):
         return json.loads(txt) if txt.strip() else {}
     except ValueError:
         return {"raw": txt[:500]}
+
+
+def _all():
+    try:
+        with open(SAVE, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def load_saved(host):
+    v = _all().get(host)
+    return v if isinstance(v, dict) and v.get("user") and v.get("password") else None
+
+
+def save(host, user, password):
+    d = _all()
+    d[host] = {"user": user, "password": password}
+    fd = os.open(SAVE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(d, f)
+    try:
+        os.chmod(SAVE, 0o600)
+    except OSError:
+        pass
+
+
+def forget(host):
+    d = _all()
+    if d.pop(host, None) is not None:
+        fd = os.open(SAVE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(d, f)

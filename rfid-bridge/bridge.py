@@ -448,18 +448,26 @@ async def http_handler(reader, writer):
                 import zrest
                 try:
                     req = json.loads(body.decode("utf-8") or "{}")
+                    host = req.get("host") or CFG.get("llrp_host") or ""
+                    if req.get("op") == "status":
+                        respond(writer, 200, {"ok": True, "saved": bool(zrest.load_saved(host)), "user": (zrest.load_saved(host) or {}).get("user", "")})
+                        await writer.drain()
+                        return
+                    if req.get("op") == "forget":
+                        zrest.forget(host)
+                        respond(writer, 200, {"ok": True, "saved": False})
+                        await writer.drain()
+                        return
                     user, pw = req.get("user") or "", req.get("password") or ""
                     if not (user and pw):
-                        try:
-                            import rm as _rm
-                            c = _rm.load_conf()
-                            user, pw = user or c["user"], pw or c["password"]
-                        except Exception:
-                            pass
-                    host = req.get("host") or CFG.get("llrp_host") or ""
+                        sv = zrest.load_saved(host)
+                        if sv:
+                            user, pw = sv["user"], sv["password"]
                     res = await asyncio.get_running_loop().run_in_executor(
                         None, lambda: zrest.run(req.get("op"), host, user, pw, req.get("body")))
-                    respond(writer, 200, {"ok": True, "result": res})
+                    if req.get("remember") and req.get("user") and req.get("password"):
+                        zrest.save(host, user, pw)       # only after the reader accepted the login
+                    respond(writer, 200, {"ok": True, "result": res, "saved": bool(zrest.load_saved(host))})
                 except (zrest.ZError, ValueError) as ex:
                     respond(writer, 200, {"ok": False, "msg": str(ex)})
         elif method == "GET" and path == "/health":
