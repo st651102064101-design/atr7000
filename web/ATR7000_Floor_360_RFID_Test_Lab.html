@@ -1028,36 +1028,39 @@ setMode('MOCK');navSetup();render();openWs(true);})();
 </script>
 
 <script>
-/* connection dialog: served only by the bridge (needs /settings and /config) */
+/* connection dialog: served only by the bridge (uses /settings, /test-reader and /config) */
 (function(){
   if(!window.ATR_BRIDGE) return;
   const $=id=>document.getElementById(id);
   const HIST='atr_reader_ips';
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const history=()=>{try{return JSON.parse(localStorage.getItem(HIST)||'[]')}catch(e){return []}};
-  const remember=ip=>{try{const h=[ip].concat(history().filter(x=>x!==ip)).slice(0,8);localStorage.setItem(HIST,JSON.stringify(h))}catch(e){}};
+  const remember=ip=>{try{localStorage.setItem(HIST,JSON.stringify([ip].concat(history().filter(x=>x!==ip)).slice(0,8)))}catch(e){}};
+  const field='style="display:block;margin-top:12px"';
+  const input='style="width:100%;padding:9px;margin-top:5px;box-sizing:border-box;font-size:15px"';
 
   function build(c){
     const w=document.createElement('div');
     w.id='rcModal';
     w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px';
-    const ips=(c.local_ips||[]);
-    const lastBridgeIp=(()=>{try{return localStorage.getItem('atr_bridge_ip')||''}catch(e){return ''}})();
-    const opts=ips.map(ip=>'<option value="'+esc(ip)+'"'+(ip===lastBridgeIp?' selected':'')+'>'+esc(ip)+'</option>').join('')
-      || '<option value="">ไม่พบ IP ของเครื่องนี้</option>';
-    const prefillReader=c.saved?esc(c.llrp_host):'';
-    w.innerHTML='<div style="background:#0e2030;color:#e3f4f6;border:1px solid #2b4a5c;border-radius:14px;padding:20px;width:min(480px,100%);max-height:92vh;overflow:auto;font:14px system-ui,sans-serif">'
-      +'<h3 style="margin:0 0 4px;font-size:18px">เชื่อมต่อ reader</h3>'
-      +'<div style="opacity:.75;margin-bottom:14px;font-size:13px">ตั้งจากเครื่องที่รัน bridge นี้เท่านั้น เมื่อกดบันทึก bridge จะเริ่มใหม่อัตโนมัติ</div>'
-      +'<label style="display:block;margin-top:10px">IP ของเครื่องนี้ (วง LAN)<select id="rcLocal" style="width:100%;padding:8px;margin-top:4px">'+opts+'</select></label>'
-      +'<label style="display:block;margin-top:10px">IP ของ reader (เลือกจากรายการหรือพิมพ์เอง)<input id="rcReader" list="rcList" value="'+prefillReader+'" placeholder="เช่น 192.168.x.x" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"><datalist id="rcList"></datalist></label>'
-      +'<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input id="rcTls" type="checkbox"> ใช้ TLS (พอร์ต 5085) · ถ้าไม่ติ๊ก ใช้ plain (พอร์ต 5084)</label>'
-      +'<label style="display:block;margin-top:10px">พอร์ต LLRP (เว้นว่างได้)<input id="rcLlrpPort" type="number" min="1" max="65535" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
-      +'<label style="display:block;margin-top:10px">พอร์ตรับข้อมูล HTTP (ของ IoT Connector)<input id="rcHttp" type="number" min="1024" max="65535" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
-      +'<label style="display:block;margin-top:10px">พอร์ต WebSocket (หน้าจอรับ tag)<input id="rcWs" type="number" min="1024" max="65535" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
-      +'<div id="rcIot" style="margin-top:12px;font-size:13px;opacity:.85"></div>'
-      +'<div id="rcMsg" style="margin-top:12px;font-weight:bold;min-height:20px"></div>'
-      +'<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button id="rcCancel" type="button" class="button small">ยกเลิก</button><button id="rcSave" type="button" class="button small">บันทึกและเริ่มใหม่</button></div>'
+    const ips=c.local_ips||[];
+    const reader0=c.saved?c.llrp_host:'';
+    w.innerHTML='<div style="background:#0e2030;color:#e3f4f6;border:1px solid #2b4a5c;border-radius:14px;padding:22px;width:min(440px,100%);max-height:92vh;overflow:auto;font:15px system-ui,sans-serif">'
+      +'<h3 style="margin:0;font-size:19px">เชื่อมต่อ reader</h3>'
+      +'<div style="opacity:.7;font-size:13px;margin-top:4px">กรอก 2 ช่อง แล้วกดทดสอบ</div>'
+      +'<label '+field+'>1) IP ของ reader<input id="rcReader" list="rcList" value="'+esc(reader0)+'" placeholder="เช่น 192.168.3.65" '+input+'><datalist id="rcList"></datalist></label>'
+      +'<label '+field+'>2) IP ของเครื่องนี้ (ไว้ตั้งใน IoT Connector)<select id="rcLocal" '+input+'>'
+        +(ips.length?ips.map(ip=>'<option>'+esc(ip)+'</option>').join(''):'<option value="">ไม่พบ IP</option>')+'</select></label>'
+      +'<div style="display:flex;gap:10px;align-items:center;margin-top:16px"><button id="rcTest" type="button" class="button small">ทดสอบการเชื่อมต่อ</button><span id="rcTestMsg" style="font-size:14px"></span></div>'
+      +'<details style="margin-top:16px"><summary style="cursor:pointer;opacity:.85">ตั้งค่าเพิ่มเติม (ไม่จำเป็นต้องแก้)</summary>'
+        +'<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="rcTls" type="checkbox"> ใช้ TLS (พอร์ต 5085) · ไม่ติ๊ก = plain (5084)</label>'
+        +'<label '+field+'>พอร์ต LLRP (เว้นว่าง = ตามข้างบน)<input id="rcLlrpPort" type="number" min="1" max="65535" '+input+'></label>'
+        +'<label '+field+'>พอร์ตรับข้อมูล HTTP<input id="rcHttp" type="number" min="1024" max="65535" '+input+'></label>'
+        +'<label '+field+'>พอร์ต WebSocket<input id="rcWs" type="number" min="1024" max="65535" '+input+'></label>'
+        +'<div id="rcIot" style="margin-top:10px;font-size:13px;opacity:.85"></div>'
+      +'</details>'
+      +'<div id="rcMsg" style="margin-top:14px;font-weight:bold;min-height:20px"></div>'
+      +'<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px"><button id="rcCancel" type="button" class="button small">ยกเลิก</button><button id="rcSave" type="button" class="button small">บันทึกและเริ่มใหม่</button></div>'
       +'</div>';
     document.body.appendChild(w);
 
@@ -1065,13 +1068,23 @@ setMode('MOCK');navSetup();render();openWs(true);})();
     $('rcLlrpPort').value=c.llrp_port||'';
     $('rcHttp').value=c.http_port;
     $('rcWs').value=c.ws_port;
-    $('rcList').innerHTML=[...new Set([...history(), ...(c.saved?[c.llrp_host]:[])])].map(ip=>'<option value="'+esc(ip)+'">').join('');
+    $('rcList').innerHTML=[...new Set([...history(),...(c.saved?[c.llrp_host]:[])])].map(ip=>'<option value="'+esc(ip)+'">').join('');
 
-    const iot=()=>{const ip=$('rcLocal').value||'<IP เครื่อง>';const p=$('rcHttp').value||'<พอร์ต>';
-      $('rcIot').innerHTML='URL สำหรับตั้งใน IoT Connector: <b>http://'+esc(ip)+':'+esc(p)+'/rfid</b>';};
-    $('rcLocal').addEventListener('change',()=>{try{localStorage.setItem('atr_bridge_ip',$('rcLocal').value)}catch(e){}iot()});
-    $('rcHttp').addEventListener('input',iot);
+    const portNow=()=>$('rcLlrpPort').value?Number($('rcLlrpPort').value):($('rcTls').checked?5085:5084);
+    const iot=()=>{$('rcIot').innerHTML='URL สำหรับ IoT Connector: <b>http://'+esc($('rcLocal').value||'<IP เครื่อง>')+':'+esc($('rcHttp').value||'<พอร์ต>')+'/rfid</b>'};
+    ['rcLocal','rcHttp'].forEach(id=>$(id).addEventListener('input',iot));
+    $('rcLocal').addEventListener('change',iot);
+    $('rcTls').addEventListener('change',()=>{});
     iot();
+
+    $('rcTest').onclick=()=>{
+      const t=$('rcTestMsg'), ip=$('rcReader').value.trim();
+      if(!ip){t.style.color='#ff9a9a';t.textContent='กรอก IP ของ reader ก่อน';return}
+      t.style.color='#cfe9ef';t.textContent='กำลังทดสอบ…';
+      fetch('/test-reader?host='+encodeURIComponent(ip)+'&port='+portNow())
+        .then(r=>r.json()).then(j=>{t.style.color=j.ok?'#7dffb0':'#ff9a9a';t.textContent=j.msg})
+        .catch(()=>{t.style.color='#ff9a9a';t.textContent='ทดสอบไม่ได้ (bridge ไม่ตอบ)'});
+    };
 
     const close=()=>w.remove();
     $('rcCancel').onclick=close;
@@ -1090,7 +1103,7 @@ setMode('MOCK');navSetup();render();openWs(true);})();
           remember(reader);
           msg('✓ บันทึกแล้ว กำลังเริ่ม bridge ใหม่…');
           setTimeout(()=>{location.href='http://'+location.hostname+':'+j.http_port+'/'},4000);
-        }).catch(()=>msg('✗ บันทึกไม่สำเร็จ (ต้องเปิดหน้านี้จากเครื่องที่รัน bridge)'));
+        }).catch(()=>msg('✗ บันทึกไม่สำเร็จ (ต้องเปิดจากเครื่องที่รัน bridge)'));
     };
   }
 

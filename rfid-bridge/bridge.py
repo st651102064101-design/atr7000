@@ -393,6 +393,7 @@ async def http_handler(reader, writer):
                 k, v = ln.split(":", 1)
                 hdr[k.strip().lower()] = v.strip()
         body = await read_body(reader, hdr)
+        raw_path = path
         path = path.split("?")[0]
 
         if method == "OPTIONS":
@@ -424,6 +425,14 @@ async def http_handler(reader, writer):
                     return
                 except ValueError as ex:
                     respond(writer, 400, {"ok": False, "error": str(ex)})
+        elif method == "GET" and path == "/test-reader":
+            if not peer or peer[0] not in ("127.0.0.1", "::1"):
+                respond(writer, 403, {"ok": False, "msg": "ทดสอบได้จากเครื่องนี้เท่านั้น"})
+            else:
+                from urllib.parse import parse_qs, urlsplit
+                q = parse_qs(urlsplit(raw_path).query)
+                ok, msg = await test_reader((q.get("host") or [""])[0], (q.get("port") or ["5085"])[0])
+                respond(writer, 200, {"ok": ok, "msg": msg})
         elif method == "GET" and path == "/health":
             respond(writer, 200, {"ok": True, "ws_clients": len(clients), "uptime_s": int(time.time() - stats["started"]), **stats})
         elif method == "GET" and path == "/state":
@@ -492,6 +501,29 @@ def local_ipv4s():
     except OSError:
         pass
     return ips
+
+
+async def test_reader(host, port):
+    """open a TCP connection to the reader's LLRP port and close it again (sends no LLRP messages)"""
+    import ipaddress
+    host = host.strip()
+    try:
+        ipaddress.ip_address(host)
+        port = int(port)
+        if not 1 <= port <= 65535:
+            raise ValueError
+    except ValueError:
+        return False, "IP หรือพอร์ตไม่ถูกต้อง"
+    try:
+        _r, w = await asyncio.wait_for(asyncio.open_connection(host, port), 3)
+        w.close()
+        return True, "เชื่อมต่อได้ ✓ reader ตอบที่ %s:%d" % (host, port)
+    except asyncio.TimeoutError:
+        return False, "ไม่ตอบภายใน 3 วินาที (ตรวจ IP และให้ PC อยู่วงเดียวกับ reader)"
+    except ConnectionRefusedError:
+        return False, "พอร์ต %d ปฏิเสธ (ตรวจว่า LLRP บน reader เปิดอยู่)" % port
+    except OSError as ex:
+        return False, "เชื่อมต่อไม่ได้: %s" % (ex.strerror or ex)
 
 
 def validate_config(req):
