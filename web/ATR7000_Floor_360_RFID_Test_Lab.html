@@ -711,7 +711,7 @@ bs.forEach(b=>b.addEventListener('click',()=>{distMode=b.dataset.dist;try{localS
 if(sel)sel.addEventListener('change',()=>{scaleSel=sel.value;try{localStorage.setItem('atr_scale',scaleSel)}catch(e){}});
 {const mr=$('maxRIn');if(mr){mr.value=MAXR;syncCap();mr.addEventListener('change',()=>{let v=Number(mr.value);if(v>readCap())v=readCap();if(v>=.5&&v<=readCap()){MAXR=v;mr.value=v;try{localStorage.setItem('atr_maxr',String(v))}catch(e){}ltT=0;(function(){try{show();renderLive();drawRadar()}catch(e){}})()}else mr.value=MAXR})}}
 if(p1)p1.addEventListener('input',()=>{const v=Number(p1.value);if(v<=-10&&v>=-80){P1=v;try{localStorage.setItem('atr_p1',String(v))}catch(e){}ltT=0;show();renderLive()}});
-const cal=$('calBtnD');if(cal)cal.addEventListener('click',()=>{const t=liveTags().find(x=>x.epc===selEpc);const d=Number($('calDist').value);if(!t||t.rssiBest==null||!(d>0)){setText('rangeNote','เลือกแท็กในรายการ วางห่าง reader ตามระยะที่กรอก และรอให้ขึ้นสัญญาณก่อน');return}P1=Math.round((t.rssiBest+40*Math.log10(d))*10)/10;try{localStorage.setItem('atr_p1',String(P1))}catch(e){}ltT=0;show();setText('rangeNote','ปรับเทียบแล้ว: RSSI ที่ 1 เมตร = '+P1+' dBm (จากแท็ก '+Math.round(t.rssiBest)+' dBm ที่ '+d+' เมตร)');renderLive()});
+const cal=$('calBtnD');if(cal)cal.addEventListener('click',()=>{const t=liveTags().find(x=>x.epc===selEpc);const d=Number($('calDist').value);if(!t||t.rssiBest==null||!(d>0)){setText('rangeNote','เลือกแท็กในรายการ วางห่าง reader ตามระยะที่กรอก และรอให้ขึ้นสัญญาณก่อน');return}P1=Math.round((t.rssiBest+40*Math.log10(d))*10)/10;try{localStorage.setItem('atr_p1',String(P1))}catch(e){}ltT=0;show();setText('rangeNote','ปรับเทียบแล้ว: RSSI ที่ 1 เมตร = '+P1+' dBm (จากแท็ก '+Math.round(t.rssiBest)+' dBm ที่ '+d+' เมตร)');renderLive();alert('ปรับกำลังส่งเสร็จแล้ว\nRSSI ที่ 1 เมตร = '+P1+' dBm\n(วัดจากแท็กที่ '+d+' เมตร)')});
 show()})();
 (function(){
 /* ============ shared data helpers for the Beam / Coverage / Report pages ============ */
@@ -1135,7 +1135,7 @@ setMode('MOCK');navSetup();render();openWs(true);})();
         .then(r=>r.json()).then(j=>{
           if(!j.ok){msg('✗ '+j.error);return}
           remember(reader);
-          msg('✓ บันทึกแล้ว กำลังเริ่ม bridge ใหม่…');
+          msg('✓ บันทึกแล้ว กำลังเริ่ม bridge ใหม่…');alert('บันทึกการตั้งค่าเรียบร้อยแล้ว\nbridge กำลังเริ่มใหม่ (ประมาณ 4 วินาที)');
           setTimeout(()=>{location.href='http://'+location.hostname+':'+j.http_port+'/'},4000);
         }).catch(()=>msg('✗ บันทึกไม่สำเร็จ (ต้องเปิดจากเครื่องที่รัน bridge)'));
     };
