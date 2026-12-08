@@ -1078,23 +1078,24 @@ setMode('MOCK');navSetup();render();openWs(true);})();
     $('rcTls').addEventListener('change',()=>{});
     iot();
 
-    /* find readers on the LAN (bridge probes the PC's /24 networks for LLRP 5084/5085) and list them in the IP dropdown */
+    /* find devices on the LAN (bridge probes the PC's /24 networks): LLRP 5084/5085 = reader LLRP is on, 443 = reader web page is up */
     const found={};
     const scan=()=>{
-      const box=$('rcScanList');box.style.color='#cfe9ef';box.textContent='กำลังค้นหา reader ใน network…';
+      const box=$('rcScanList');box.style.color='#cfe9ef';box.textContent='กำลังค้นหาในวง LAN…';
       fetch('/scan-readers').then(r=>r.json()).then(j=>{
-        const list=j.readers||[];
         Object.keys(found).forEach(k=>delete found[k]);
-        list.forEach(x=>{found[x.ip]=x.port});
-        const ips=[...new Set(list.map(x=>x.ip))];
-        $('rcList').innerHTML=ips.map(ip=>'<option value="'+esc(ip)+'">').join('');
-        if(!ips.length){box.style.color='#ffd08a';box.textContent='ไม่พบ reader ที่เปิด LLRP ในวง '+(j.nets||[]).map(n=>n+'.x').join(', ')+' — ตรวจสายและไฟ reader แล้วเปิดหน้านี้ใหม่';return}
-        box.style.color='#e3f4f6';box.textContent='พบ '+ips.length+' reader — กดลูกศรในช่อง IP เพื่อเลือก';
-        if(!$('rcReader').value.trim()&&ips.length===1){$('rcReader').value=ips[0];$('rcTls').checked=found[ips[0]]===5085}
+        (j.readers||[]).forEach(x=>{const f=found[x.ip]||(found[x.ip]={llrp:null,web:false});if(x.port===5084||x.port===5085)f.llrp=x.port;else f.web=true});
+        const ips=Object.keys(found).sort((a,b)=>a.split('.').map(Number).join('.')<b.split('.').map(Number).join('.')?-1:1);
+        const label=ip=>found[ip].llrp?('LLRP เปิด (พอร์ต '+found[ip].llrp+')'):'LLRP ปิด'+(found[ip].web?' · มีเว็บ HTTPS (443)':'');
+        $('rcList').innerHTML=ips.map(ip=>'<option value="'+esc(ip)+'" label="'+esc(label(ip))+'">').join('');
+        const llrpN=ips.filter(ip=>found[ip].llrp).length;
+        if(!ips.length){box.style.color='#ffd08a';box.textContent='ไม่พบเครื่องใดในวง '+(j.nets||[]).map(n=>n+'.x').join(', ')+' — ตรวจสายและไฟ reader แล้วเปิดหน้านี้ใหม่';return}
+        box.style.color='#e3f4f6';box.textContent='พบ '+ips.length+' เครื่อง (LLRP เปิด '+llrpN+' เครื่อง) — กดลูกศรในช่อง IP เพื่อเลือก';
+        if(!$('rcReader').value.trim()&&llrpN===1){const ip=ips.find(x=>found[x].llrp);$('rcReader').value=ip;$('rcTls').checked=found[ip].llrp===5085}
       }).catch(()=>{box.style.color='#ff9a9a';box.textContent='ค้นหาไม่ได้ (bridge ไม่ตอบ)'});
     };
     /* picking an IP from the dropdown also sets TLS to match the port that answered */
-    $('rcReader').addEventListener('change',()=>{const ip=$('rcReader').value.trim();if(found[ip]!==undefined)$('rcTls').checked=found[ip]===5085});
+    $('rcReader').addEventListener('change',()=>{const f=found[$('rcReader').value.trim()];if(f&&f.llrp)$('rcTls').checked=f.llrp===5085});
     scan();
 
     $('rcTest').onclick=()=>{

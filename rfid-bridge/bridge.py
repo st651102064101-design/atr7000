@@ -523,7 +523,7 @@ def local_subnets():
     return nets
 
 
-async def scan_readers(nets, ports=(5084, 5085), timeout=0.8, concurrency=96):
+async def scan_readers(nets, ports=(5084, 5085, 443), timeout=0.8, concurrency=96):
     """TCP-probe every host of the given /24 networks for LLRP ports (no LLRP messages are sent)"""
     sem = asyncio.Semaphore(concurrency)
     found = []
