@@ -1169,7 +1169,12 @@ document.addEventListener('change',e=>{
   if(!t.closest('.drawer,#rcModal')||t.id==='fltQ')return;
   const lab=((t.closest('label,div')||{}).textContent||t.id||'').replace(/\s+/g,' ').trim().slice(0,60);
   const val=t.type==='checkbox'?(t.checked?'เปิด':'ปิด'):(t.type==='password'?'****':t.value);
-  alert('บันทึกค่าแล้ว\n'+(lab||t.id)+'\n= '+val);
+  const host=document.getElementById('toasts')||(()=>{const h=document.createElement('div');h.id='toasts';h.setAttribute('aria-live','polite');document.body.appendChild(h);return h})();
+  const el=document.createElement('div');el.className='toast ok';
+  const ic=document.createElement('i');ic.textContent='✓';
+  const tx=document.createElement('span');tx.textContent='บันทึกแล้ว · '+(lab||t.id)+' = '+val;
+  el.append(ic,tx);host.append(el);
+  setTimeout(()=>{el.style.transition='opacity .3s';el.style.opacity='0';setTimeout(()=>el.remove(),300)},2500);
 },true);
 </script>
 </body></html>
