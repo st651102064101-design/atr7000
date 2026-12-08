@@ -410,7 +410,7 @@ async def http_handler(reader, writer):
             writer.write(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n"
                           "Content-Length: %d\r\nConnection: close\r\n\r\n" % len(body)).encode() + body)
         elif method == "GET" and path == "/settings":
-            respond(writer, 200, dict(CFG, http_port_running=HTTP_PORT, ws_port_running=WS_PORT))
+            respond(writer, 200, dict(CFG, http_port_running=HTTP_PORT, ws_port_running=WS_PORT, local_ips=local_ipv4s()))
         elif method == "POST" and path == "/config":
             if not peer or peer[0] not in ("127.0.0.1", "::1"):
                 respond(writer, 403, {"ok": False, "error": "ตั้งค่าได้จากเครื่องนี้เท่านั้น"})
@@ -473,19 +473,45 @@ async def http_handler(reader, writer):
         writer.close()
 
 
+def local_ipv4s():
+    """IPv4 addresses of this PC (no packets are sent: the UDP connect only picks the outgoing interface)"""
+    ips = []
+    try:
+        for ip in socket.gethostbyname_ex(socket.gethostname())[2]:
+            if not ip.startswith("127.") and ip not in ips:
+                ips.append(ip)
+    except OSError:
+        pass
+    try:
+        probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        probe.connect(("1.1.1.1", 80))
+        ip = probe.getsockname()[0]
+        probe.close()
+        if ip not in ips and not ip.startswith("127."):
+            ips.insert(0, ip)
+    except OSError:
+        pass
+    return ips
+
+
 def validate_config(req):
     import ipaddress
     out = dict(CFG)
+    host = str(req.get("llrp_host") or "").strip()
+    if not host:
+        raise ValueError("กรุณากรอก IP ของ reader")
     try:
-        ipaddress.ip_address(str(req.get("llrp_host", "")).strip())
+        ipaddress.ip_address(host)
     except ValueError:
         raise ValueError("IP ของ reader ไม่ถูกต้อง")
-    out["llrp_host"] = str(req["llrp_host"]).strip()
+    out["llrp_host"] = host
     out["llrp_tls"] = bool(req.get("llrp_tls"))
     lp = req.get("llrp_port")
     out["llrp_port"] = None if lp in (None, "") else int(lp)
-    for k in ("http_port", "ws_port"):
-        v = int(req.get(k, out[k]))
+    for k, label in (("http_port", "พอร์ตรับข้อมูล HTTP"), ("ws_port", "พอร์ต WebSocket")):
+        if req.get(k) in (None, ""):
+            raise ValueError("กรุณากรอก" + label)
+        v = int(req[k])
         if not 1024 <= v <= 65535:
             raise ValueError("พอร์ตต้องอยู่ระหว่าง 1024-65535")
         out[k] = v
@@ -519,24 +545,25 @@ input[type=text],input[type=number]{width:100%;padding:8px;font-size:16px;box-si
 #msg{margin-top:14px;font-weight:bold}</style></head><body>
 <h1>ตั้งค่า ATR7000 Bridge</h1>
 <p class="hint">บันทึกแล้วโปรแกรมจะเริ่มใหม่อัตโนมัติ ตั้งค่าได้จากเครื่องนี้เท่านั้น</p>
-<label>IP ของ reader (ATR7000)<input id="llrp_host" type="text" placeholder="เช่น 192.168.50.100"></label>
+<p class="hint">หน้านี้คือ <b>หน้าตั้งค่า ATR7000 Bridge</b> (URL: /config) ทุกช่องกรอกเอง</p>
+<p><b>IP ของเครื่องนี้ (วง LAN):</b> <span id="localIps">กำลังโหลด…</span></p>
+<label>IP ของ reader (ATR7000)<input id="llrp_host" type="text" placeholder="กรอกเอง เช่น 192.168.x.x"></label>
 <label><input id="llrp_tls" type="checkbox" style="width:auto"> ใช้ TLS (พอร์ต 5085) ถ้าไม่ติ๊ก ใช้ plain (พอร์ต 5084)</label>
 <label>พอร์ต LLRP (เว้นว่างเพื่อใช้ค่ามาตรฐาน)<input id="llrp_port" type="number" min="1" max="65535"></label>
-<label>พอร์ตรับข้อมูล HTTP (ค่าเดิม 8080 ใช้ไม่ได้หน้างาน ค่าเริ่มต้นใหม่ 18080)<input id="http_port" type="number" min="1024" max="65535"></label>
-<label>พอร์ต WebSocket (หน้าจอรับ tag)<input id="ws_port" type="number" min="1024" max="65535"></label>
+<label>พอร์ตรับข้อมูล HTTP (ของ IoT Connector)<input id="http_port" type="number" min="1024" max="65535" placeholder="กรอกเอง"></label>
+<label>พอร์ต WebSocket (หน้าจอรับ tag)<input id="ws_port" type="number" min="1024" max="65535" placeholder="กรอกเอง"></label>
 <button id="save">บันทึกและเริ่มใหม่</button>
 <p id="msg"></p>
 <p class="hint"><a id="openLab" href="/">เปิดหน้าทดสอบ</a></p>
 <script>
 const $=id=>document.getElementById(id);
 fetch('/settings').then(r=>r.json()).then(c=>{
-  $('llrp_host').value=c.llrp_host;$('llrp_tls').checked=!!c.llrp_tls;
-  $('llrp_port').value=c.llrp_port||'';$('http_port').value=c.http_port;$('ws_port').value=c.ws_port;
+  $('localIps').textContent=(c.local_ips&&c.local_ips.length)?c.local_ips.join(', '):'ไม่พบ IP (ตรวจการเชื่อมต่อเครือข่าย)';
 });
 $('save').onclick=async()=>{
+  const num=id=>$(id).value?Number($(id).value):null;
   const body={llrp_host:$('llrp_host').value.trim(),llrp_tls:$('llrp_tls').checked,
-    llrp_port:$('llrp_port').value?Number($('llrp_port').value):null,
-    http_port:Number($('http_port').value),ws_port:Number($('ws_port').value)};
+    llrp_port:num('llrp_port'),http_port:num('http_port'),ws_port:num('ws_port')};
   const r=await fetch('/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json();
   if(!j.ok){$('msg').textContent='✗ '+j.error;return}
