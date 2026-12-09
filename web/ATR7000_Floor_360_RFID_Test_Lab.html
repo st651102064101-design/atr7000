@@ -1216,7 +1216,9 @@ setMode('MOCK');navSetup();render();openWs(true);})();
         +'<div id="rcMenu" class="rc-menu" hidden></div></div>'
         +'<div id="rcScanList" class="s-small"></div></div>'
       +'<div class="rc-field"><label class="s-small" for="rcLocal">IP ของเครื่องนี้ (ใช้ตั้งใน IoT Connector)</label>'
-        +'<select id="rcLocal" class="inpt select rc-sel">'+opt+'</select></div>'
+        +'<div class="rc-combo"><input id="rcLocal" class="inpt" readonly autocomplete="off" value="'+esc(ips[0]||'')+'" style="cursor:pointer">'
+          +'<button id="rcLocalArrow" class="rc-arrow" type="button" aria-label="เลือกจากรายการ"><span class="rc-chev"></span></button>'
+          +'<div id="rcLocalMenu" class="rc-menu" hidden>'+ips.map(ip=>'<div class="rc-item" data-ip="'+esc(ip)+'"><b>'+esc(ip)+'</b></div>').join('')+'</div></div></div>'
       +'<div class="rc-row"><button id="rcTest" class="btn" type="button">ทดสอบการเชื่อมต่อ</button><button id="rcRestart" class="btn" type="button">รีสตาร์ต bridge</button><span id="rcTestMsg" class="s-small"></span></div>'
       +'<details class="rc-adv"><summary>ตั้งค่าเพิ่มเติม (ไม่จำเป็นต้องแก้)</summary>'
         +'<label class="rc-check"><input id="rcTls" class="sw" type="checkbox"><span class="s-small">ใช้ TLS (พอร์ต 5085) · ไม่ติ๊ก = plain (5084)</span></label>'
@@ -1256,6 +1258,13 @@ setMode('MOCK');navSetup();render();openWs(true);})();
     $('rcArrow').onclick=e=>{e.preventDefault();menu.hidden=!menu.hidden;if(!menu.hidden)renderMenu()};
     $('rcReader').addEventListener('focus',()=>{});
     document.addEventListener('mousedown',e=>{if(!e.target.closest('#rcMenu,#rcArrow,#rcReader'))hideMenu()});
+    /* this-PC IP uses the same dropdown look as the reader field */
+    const lmenu=$('rcLocalMenu');
+    const toggleLocal=e=>{if(e)e.preventDefault();lmenu.hidden=!lmenu.hidden};
+    $('rcLocalArrow').onclick=toggleLocal;
+    $('rcLocal').onclick=toggleLocal;
+    lmenu.addEventListener('click',e=>{const it=e.target.closest('.rc-item');if(!it)return;$('rcLocal').value=it.dataset.ip;lmenu.hidden=true;iot()});
+    document.addEventListener('mousedown',e=>{if(!e.target.closest('#rcLocalMenu,#rcLocalArrow,#rcLocal'))lmenu.hidden=true});
 
     /* find devices on the LAN (bridge probes the PC's /24 networks): LLRP 5084/5085 = reader LLRP is on, 443 = reader web page is up */
     const found={};
