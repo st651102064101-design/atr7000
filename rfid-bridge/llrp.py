@@ -407,7 +407,7 @@ class LlrpClient:
                 # default: all 97 beams (widest coverage, the sides of a side-mounted ATR need the 45/60 deg rings), 15 ms per beam.
                 # Narrower sets are faster for the centre only: front-only gave 5.6 reads/s at 7 m vs 1.2 with the full sweep, but loses the sides
                 sc = {"ants": list(range(301, 398)), "dwell": 15}
-            if isinstance(sc, dict) and isinstance(sc.get("ants"), list) and sc["ants"] and all(isinstance(a, int) and 301 <= a <= 397 for a in sc["ants"]):
+            if isinstance(sc, dict) and isinstance(sc.get("ants"), list) and sc["ants"] and all(isinstance(a, int) and (a in self.ant_tx or 301 <= a <= 397) for a in sc["ants"]):
                 dw = sc.get("dwell")
                 if (sorted(sc["ants"]) != sorted(self.base)) or (isinstance(dw, int) and 15 <= dw <= 50 and dw != self.dwell_ms):
                     self.base = list(sc["ants"])
@@ -484,7 +484,15 @@ class LlrpClient:
             if v:
                 rings[str(t)] = v[0] if len(v) == 1 else [v[0], v[-1]]
         rg = load_settings().get("range")
-        return {"antennas": len(self.ant_tx), "dbm_values": vals[:6], "rings": rings, "range": rg if isinstance(rg, dict) else None}
+        ids = sorted(self.ant_tx)
+        ranges = []                       # [[first, last], ...] of consecutive antenna ids the reader has
+        for a in ids:
+            if ranges and a == ranges[-1][1] + 1:
+                ranges[-1][1] = a
+            else:
+                ranges.append([a, a])
+        return {"antennas": len(self.ant_tx), "dbm_values": vals[:6], "rings": rings, "range": rg if isinstance(rg, dict) else None,
+                "ant_ranges": ranges}
 
     async def _pump_for(self, secs):
         """keep serving the reader (tag reports are counted in _handle) for secs seconds"""

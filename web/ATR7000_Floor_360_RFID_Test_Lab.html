@@ -168,7 +168,7 @@ body.sb-collapsed .sidebar{width:0!important;flex-basis:0!important;padding-left
 .drawer-body{padding:6px 16px 32px}
 .drawer-body .dsec{display:none;background:linear-gradient(145deg,rgba(18,35,52,.98),rgba(12,26,39,.99));border:1px solid var(--line);border-radius:16px;padding:16px 17px;margin:12px 0 0}
 .drawer-body[data-view="filter"] .dsec[data-p="filter"],.drawer-body[data-view="orient"] .dsec[data-p="orient"],.drawer-body[data-view="dist"] .dsec[data-p="dist"],
-.drawer-body[data-view="track"] .dsec[data-p="track"],.drawer-body[data-view="conn"] .dsec[data-p="conn"],.drawer-body[data-view="adv"] .dsec[data-p="adv"],.drawer-body[data-view="reader"] .dsec[data-p="reader"]{display:block}
+.drawer-body[data-view="track"] .dsec[data-p="track"],.drawer-body[data-view="conn"] .dsec[data-p="conn"],.drawer-body[data-view="adv"] .dsec[data-p="adv"],.drawer-body[data-view="reader"] .dsec[data-p="reader"],.drawer-body[data-view="ants"] .dsec[data-p="ants"]{display:block}
 .drawer-body[data-view="home"] .dsec{display:none}
 .drawer-body[data-view]:not([data-view="home"]) .ios-home{display:none}
 .dsec h3{font:700 10px var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:#7fa3b6;margin:0 0 12px}
@@ -267,6 +267,7 @@ body.sb-collapsed .sidebar{width:0!important;flex-basis:0!important;padding-left
 .ios-lbl{display:flex;flex-direction:column;flex:1;min-width:0}.ios-sub{display:block;font-size:12px;font-weight:400;color:#6f8797;margin-top:2px;line-height:1.4}
 </style>
 <style>.ico{width:1em;height:1em;display:inline-block;vertical-align:-.125em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ico-wrap{display:inline}</style>
+<style>.ant-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ant-facts div{border:1px solid rgba(120,180,200,.25);border-radius:12px;padding:8px 10px;min-width:0}.ant-facts small{display:block;opacity:.7;font-size:11px}.ant-facts b{font:600 17px var(--mono,monospace)}.an-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.an-row label{display:grid;gap:4px;font-size:12px}#anSvg{display:block;width:100%;max-width:100%;margin-top:10px}.an-sl{width:100%;margin:8px 0 0}#anCycle.an-warn{color:#ffd48a}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -309,7 +310,7 @@ body.sb-collapsed .sidebar{width:0!important;flex-basis:0!important;padding-left
 <div class="footer-note"><span>ห้องทดสอบภาคพื้น ATR7000 · ต้นแบบ v1.0 · ข้อมูลจำลองเป็นข้อมูลสังเคราะห์</span><span>อ้างอิง: <a target="_blank" rel="noopener noreferrer" href="https://www.zebra.com/us/en/products/spec-sheets/rfid/rfid-readers/atr7000.html">Zebra ATR7000</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.ptsmobile.com/rfid-readers/hardware/zebra/atr7000/integrator-guide.pdf">คู่มือการติดตั้ง / ตารางลำคลื่น</a></span></div></main></div>
 <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
 <aside id="drawer" class="drawer" aria-hidden="true" aria-label="ตั้งค่า"><div class="drawer-head"><button type="button" class="ios-back" id="drawerBack" hidden aria-label="กลับ"><svg viewBox="0 0 12 20" width="10" height="16" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ตั้งค่า</span></button><b id="drawerTitle" class="ios-title">ตั้งค่า</b><button class="button small ghost" id="drawerClose" aria-label="ปิด"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="drawer-body" data-view="home">
-<div class="ios-home" id="iosHome"><div class="ios-cap">เครื่อง ATR7000</div><div class="qa-card" id="qaCard"><div class="qa-top"><span class="chip" id="qaRun" data-s="off">—</span><span class="qa-note" id="qaNote"></span></div><div class="qa-grid"><button type="button" class="btn" id="qaPause" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>พัก</button><button type="button" class="btn btn-primary" id="qaResume" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>อ่านต่อ</button><button type="button" class="btn btn-warn" id="qaRestart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg>รีสตาร์ต</button><button type="button" class="btn btn-danger" id="qaShut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9M6.3 6.9a8 8 0 1 0 11.4 0"/></svg>ปิด</button></div></div><div class="ios-cap">การอ่านแท็ก</div><div class="ios-grp"><button type="button" class="ios-row" data-go="filter"><span class="ios-lbl">ตัวกรองสัญญาณ<small class="ios-sub">ซ่อนแท็กที่อ่านอ่อน</small></span><span class="ios-val" id="sum-filter">—</span><svg class="ios-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="ios-row" data-go="reader"><span class="ios-lbl">ความเร็วและกำลังส่ง<small class="ios-sub">ความเร็วและกำลังส่ง</small></span><span class="ios-val" id="sum-reader">—</span><svg class="ios-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="ios-row" data-go="track"><span class="ios-lbl">ความไวการติดตามแท็ก<small class="ios-sub">นิ่งหรือเร็ว</small></span><span class="ios-val" id="sum-track">—</span><svg class="ios-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="ios-cap">ตำแหน่งและระยะ</div><div class="ios-grp"><button type="button" class="ios-row" data-go="orient"><span class="ios-lbl">ทิศซ้าย-ขวา<small class="ios-sub">ให้ตรงกับหน้างาน</small></span><span class="ios-val" id="sum-orient">—</span><svg class="ios-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="ios-row" data-go="dist"><span class="ios-lbl">ระยะและความสูง<small class="ios-sub">ความสูงจากพื้น</small></span><span class="ios-val" id="sum-dist">—</span><svg class="ios-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="ios-cap">เครื่องและการเชื่อมต่อ</div><div class="ios-grp"><button type="button" class="ios-row" data-go="adv"><span class="ios-lbl">ทดสอบขั้นสูง<small class="ios-sub">สำหรับทีมพัฒนา</small></span><span class="ios-val" id="sum-adv">—</span><svg class="ios-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+<div class="ios-home" id="iosHome"><div class="ios-cap">เครื่อง ATR7000</div><div class="qa-card" id="qaCard"><div class="qa-top"><span class="chip" id="qaRun" data-s="off">—</span><span class="qa-note" id="qaNote"></span></div><div class="qa-grid"><button type="button" class="btn" id="qaPause" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>พัก</button><button type="button" class="btn btn-primary" id="qaResume" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>อ่านต่อ</button><button type="button" class="btn btn-warn" id="qaRestart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg>รีสตาร์ต</button><button type="button" class="btn btn-danger" id="qaShut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9M6.3 6.9a8 8 0 1 0 11.4 0"/></svg>ปิด</button></div></div><div class="ios-cap">การอ่านแท็ก</div><div class="ios-grp"><button type="button" class="ios-row" data-go="filter"><span class="ios-lbl">ตัวกรองสัญญาณ<small class="ios-sub">ซ่อนแท็กที่อ่านอ่อน</small></span><span class="ios-val" id="sum-filter">—</span><svg class="ios-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="ios-row" data-go="reader"><span class="ios-lbl">ความเร็วและกำลังส่ง<small class="ios-sub">ความเร็วและกำลังส่ง</small></span><span class="ios-val" id="sum-reader">—</span><svg class="ios-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="ios-row" data-go="track"><span class="ios-lbl">ความไวการติดตามแท็ก<small class="ios-sub">นิ่งหรือเร็ว</small></span><span class="ios-val" id="sum-track">—</span><svg class="ios-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="ios-cap">ตำแหน่งและระยะ</div><div class="ios-grp"><button type="button" class="ios-row" data-go="orient"><span class="ios-lbl">ทิศซ้าย-ขวา<small class="ios-sub">ให้ตรงกับหน้างาน</small></span><span class="ios-val" id="sum-orient">—</span><svg class="ios-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="ios-row" data-go="dist"><span class="ios-lbl">ระยะและความสูง<small class="ios-sub">ความสูงจากพื้น</small></span><span class="ios-val" id="sum-dist">—</span><svg class="ios-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="ios-cap">เครื่องและการเชื่อมต่อ</div><div class="ios-grp"><button type="button" class="ios-row" data-go="ants"><span class="ios-lbl">จัดการเสา<small class="ios-sub">เปิดทุกเสา 0 – สูงสุด</small></span><span class="ios-val" id="sum-ants">—</span><svg class="ios-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="ios-row" data-go="adv"><span class="ios-lbl">ทดสอบขั้นสูง<small class="ios-sub">สำหรับทีมพัฒนา</small></span><span class="ios-val" id="sum-adv">—</span><svg class="ios-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
 <section class="dsec" data-p="filter"><h3>ตัวกรองสัญญาณ</h3><div style="display:grid;gap:9px"><label class="s-small" style="display:flex;justify-content:space-between;gap:8px">สัญญาณขั้นต่ำ <b id="fltMinVal">-90 dBm</b></label><input id="fltMin" type="range" min="-90" max="-20" step="1" value="-90"><label class="s-small" style="display:flex;justify-content:space-between;gap:8px">แสดงแท็กที่อ่านภายใน <b id="fltAgeVal">60 s</b></label><input id="fltAge" type="range" min="3" max="300" step="1" value="60"><label class="s-small" style="display:flex;align-items:center;gap:8px"><input id="fltRange" type="checkbox"> ซ่อนแท็กที่ประเมินว่าไกลกว่า "ระยะอ่านสูงสุด"</label><div><button class="button small ghost" id="fltReset">ล้างตัวกรองทั้งหมด</button></div></div></section>
 <section class="dsec" id="orientSec" data-p="orient"><h3>ทิศหน้าเครื่อง</h3>
 <div class="s-small" style="margin-bottom:6px">กดด้านที่ตรงกับหน้าเครื่อง</div>
@@ -415,6 +416,15 @@ body.sb-collapsed .sidebar{width:0!important;flex-basis:0!important;padding-left
 <div class="s-small" id="rmNote" style="margin-top:8px">ใช้ล็อกอินแอดมินจากไฟล์ reader.conf ในเครื่องท่าน อ่านอย่างเดียว ล็อกอินแล้วออกทันที <b>หากเปิดหน้าแอดมินของ reader ค้างไว้ในเบราว์เซอร์ จะอ่านไม่ได้</b> (reader รับล็อกอินได้ทีละ session) โปรดออกจากระบบหน้านั้นก่อน</div></section>
 <section class="dsec st-card" data-p="reader"><h3>ตั้งค่า reader (แอดมิน)</h3><div class="st-field"><div class="st-txt"><b>ชื่อ reader</b></div><div class="st-in"><input id="rmNameIn" class="inpt" type="text" maxlength="64" aria-label="ชื่อ reader"><button type="button" class="btn" id="rmSetName">บันทึก</button></div></div><div class="st-field"><div class="st-txt"><b>NTP server</b><small>เซิร์ฟเวอร์เวลาที่ reader ใช้ซิงก์</small></div><div class="st-in"><input id="rmNtpIn" class="inpt" type="text" maxlength="63" placeholder="เช่น time.google.com" aria-label="NTP server"><button type="button" class="btn" id="rmSetNtp">บันทึก</button></div></div><div class="st-row"><div class="st-txt"><b>ซิงก์เวลา</b><small>ตั้งเวลา reader ให้ตรงกับเครื่องนี้ (UTC)</small></div><button type="button" class="btn" id="rmSync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>ซิงก์</button></div><div class="st-row"><div class="st-txt"><b>Watchdog</b><small>reader รีสตาร์ตอัตโนมัติหากระบบหยุดตอบสนอง</small></div><input id="rmWd" class="sw" type="checkbox" role="switch" aria-label="Watchdog"></div><div class="s-small" style="margin-top:6px">บันทึกถาวรบน reader · Region, LLRP, เฟิร์มแวร์, ผู้ใช้/รหัสผ่าน ไม่อยู่ในหน้านี้โดยตั้งใจ (เสี่ยงทำให้วิทยุหรือการเชื่อมต่อหลุด หรือกระทบกฎความถี่) โปรดตั้งที่หน้าแอดมินของ reader</div></section>
 <section class="dsec" data-p="reader"><div class="s-small" id="rdMsg">—</div></section>
+<section class="dsec" data-p="ants"><h3>เสาที่เปิดสแกน (Antenna)</h3>
+<div class="ant-facts"><div><small>เสาของ reader</small><b id="anTotal">—</b></div><div><small>เสาที่เลือก</small><b id="anSel">—</b></div><div><small>รอบสแกน</small><b id="anCycle">—</b></div></div>
+<svg id="anSvg" viewBox="0 0 320 70" role="img" aria-label="ช่วงเสาที่เลือกจาก 0 ถึงสูงสุด"></svg>
+<div class="an-row"><label>จากเสา<input id="anFrom" class="inpt" type="number" min="0" step="1" value="0"></label><label>ถึงเสา<input id="anTo" class="inpt" type="number" min="0" step="1"></label></div>
+<input id="anSlFrom" class="an-sl" type="range" min="0" step="1" value="0" aria-label="เสาเริ่มต้น"><input id="anSlTo" class="an-sl" type="range" min="0" step="1" aria-label="เสาสุดท้าย">
+<div class="seg" role="group" aria-label="ชุดเสา" style="margin-top:10px"><button type="button" class="seg-b" id="anAll">ทุกเสา</button><button type="button" class="seg-b" id="anDef">301–397</button><button type="button" class="seg-b" id="anP1">101–197</button><button type="button" class="seg-b" id="anP2">201–297</button></div>
+<label class="s-small" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px">เวลาต่อเสา (dwell)<select id="anDwell" class="inpt" style="width:110px"><option value="15">15 ms</option><option value="20">20 ms</option><option value="30">30 ms</option><option value="50">50 ms</option></select></label>
+<div style="margin-top:10px"><button type="button" class="btn btn-primary" id="anApply">ใช้เสาที่เลือก</button></div>
+<div class="s-small" id="anNote" style="margin-top:8px"></div></section>
 <section class="dsec" data-p="conn"><h3>การเชื่อมต่อ</h3><div class="s-small">Bridge เชื่อมต่ออัตโนมัติ (ws://localhost:8765) พยายามเชื่อมต่อใหม่ทุก 3 วินาที · ดูสถานะได้ที่ป้ายมุมขวาบน</div></section>
 <section class="dsec" data-p="adv"><h3>ทดสอบขั้นสูง</h3><details class="card drawer-adv" open><summary>ขั้นสูง · การทดสอบแบบมีขั้นตอนนำทาง (ไม่บังคับ — บันทึกผลลงรายงานการทดสอบ)</summary><div class="card config"><div class="panel-head"><span class="panel-title">การตั้งค่าการทดสอบ</span></div><div class="config-body"><div class="field"><div class="field-top"><label for="angleSlider">ทิศของแท็ก (องศา)</label><strong id="angleVal">0°</strong></div><input type="range" id="angleSlider" min="0" max="359" step="1" value="0"><div class="ticks"><span>0°</span><span>90°</span><span>180°</span><span>270°</span><span>359°</span></div><div class="flex-gap" style="margin-top:10px"><button class="button small ghost" data-angle="0">0°</button><button class="button small ghost" data-angle="90">90°</button><button class="button small ghost" data-angle="180">180°</button><button class="button small ghost" data-angle="270">270°</button><input id="angleNumeric" aria-label="มุมตัวเลข" class="inpt inline-mono" type="number" min="0" max="359" value="0" style="width:76px;padding:7px 7px"></div></div>
 <div class="field"><div class="field-top"><label for="distSlider">ห่างจากเครื่องแค่ไหน</label><strong id="distVal">1.0 m</strong></div><input type="range" id="distSlider" min="0.5" max="6" step="0.1" value="1"><div class="ticks"><span>0.5 m</span><span>3 m</span><span>6 m</span></div></div>
@@ -908,7 +918,7 @@ const sync=()=>{if(sent!==want&&ws&&ws.readyState===1){try{ws.send(JSON.stringif
 bs.forEach(b=>b.addEventListener('click',()=>{want=b.dataset.scan;try{localStorage.setItem('atr_scan',want)}catch(e){}for(const k in lks)delete lks[k];show();sync()}));
 setInterval(sync,1000);show()})();
 (function(){const d=$('drawer'),body=d.querySelector('.drawer-body'),back=$('drawerBack'),ttl=$('drawerTitle');if(!body||!back)return;
-const NAMES={filter:'ตัวกรองสัญญาณ',orient:'ปรับทิศซ้าย-ขวา',dist:'ระยะและสเกลเรดาร์',track:'การติดตามตำแหน่ง',conn:'การเชื่อมต่อ',adv:'ทดสอบขั้นสูง',reader:'จัดการ ATR7000'};
+const NAMES={filter:'ตัวกรองสัญญาณ',orient:'ปรับทิศซ้าย-ขวา',dist:'ระยะและสเกลเรดาร์',track:'การติดตามตำแหน่ง',conn:'การเชื่อมต่อ',adv:'ทดสอบขั้นสูง',reader:'จัดการ ATR7000',ants:'จัดการเสา (Antenna)'};
 const go=v=>{body.dataset.view=v;back.hidden=(v==='home');ttl.textContent=v==='home'?'ตั้งค่า':NAMES[v];body.scrollTop=0;if(v==='home')sums()};
 const txt=sel=>{const e=document.querySelector(sel);return e?e.textContent.trim():''};
 function sums(){const set=(k,v)=>{const e=$('sum-'+k);if(e)e.textContent=v};
@@ -916,7 +926,7 @@ set('filter',txt('#fltMinVal')+' · '+txt('#fltAgeVal'));
 set('orient',(conf.offset|0)+'° · '+(conf.reverse?'Reverse':'ปกติ'));
 const sc=$('scaleSel');set('dist',sc&&sc.selectedOptions[0]?sc.selectedOptions[0].textContent:'');
 const tr=document.querySelector('[data-trk][aria-pressed="true"]'),sn=document.querySelector('[data-scan][aria-pressed="true"]');set('track',(tr?tr.textContent:'')+(sn?' · '+sn.textContent:''));
-set('conn','อัตโนมัติ');set('adv','')}
+set('conn','อัตโนมัติ');set('adv','');{const ri=window.__readerInfo||{};set('ants',ri.max_antennas?('ทั้งหมด '+ri.max_antennas):'—')}}
 body.addEventListener('click',e=>{const r=e.target.closest('[data-go]');if(r)go(r.dataset.go)});
 back.addEventListener('click',()=>go('home'));
 d.addEventListener('keydown',e=>{if(e.key==='Escape'&&body.dataset.view!=='home'){e.stopPropagation();go('home')}},true);
@@ -990,13 +1000,14 @@ busy(txt||'reader กำลังรีสตาร์ต… รอให้เ�
 clearInterval(rbT);rbT=setInterval(()=>{if(Date.now()-rbStart>300000){endReboot('หมดเวลารอ reader (5 นาที) — ตรวจสอบสถานะที่หน้าแอดมิน');return}send({cmd:'reader',op:'info'})},4000)};
 const endReboot=m=>{rebooting=false;clearInterval(rbT);try{sessionStorage.removeItem('rd_rb')}catch(e){}idle();if(m)msg('{no} '+m)};
 window.__readerMsg=o=>{if(rebooting){if(o.type==='reader_info'&&o.info&&o.info.connected&&Date.now()-rbStart>15000){info=o.info;endReboot();show();toast('reader พร้อมแล้ว กลับมาอ่านแท็กได้',true)}return}
-if(o.type==='reader_info'&&o.info){info=o.info;show();if(typeof renderState==='function')renderState()}if(o.type==='reader_rm_write'||o.type==='reader_rm'||(o.type==='reader_result'&&o.op!=='info')||o.type==='reader_info')idle();if(o.type==='reader_rm_write'){msg((o.ok?'{ok} ':'{no} ')+o.msg);if(o.ok&&o.what==='restart'){startReboot();return}if(o.ok&&o.what==='shutdown'){startReboot(0,'ปิดโปรแกรม reader แล้ว — ต้องไปถอดแล้วเสียบไฟ PoE ที่ตัวเครื่อง ปุ่มจะปลดล็อกเมื่อ reader กลับมาเชื่อมต่อ');return}if(o.ok&&o.what!=='restart'&&o.what!=='shutdown')setTimeout(()=>send({cmd:'reader',op:'rm_info'}),1200);return}if(o.type==='reader_rm'){rmShow(o);return}if(o.type==='reader_info'){info=o.info;show()}else if(o.type==='reader_result'&&o.op!=='info'){msg((o.ok?'{ok} ':'{no} ')+o.msg)}};
+if(o.type==='reader_info'&&o.info){info=o.info;window.__readerInfo=info;show();if(typeof renderState==='function')renderState()}if(o.type==='reader_rm_write'||o.type==='reader_rm'||(o.type==='reader_result'&&o.op!=='info')||o.type==='reader_info')idle();if(o.type==='reader_rm_write'){msg((o.ok?'{ok} ':'{no} ')+o.msg);if(o.ok&&o.what==='restart'){startReboot();return}if(o.ok&&o.what==='shutdown'){startReboot(0,'ปิดโปรแกรม reader แล้ว — ต้องไปถอดแล้วเสียบไฟ PoE ที่ตัวเครื่อง ปุ่มจะปลดล็อกเมื่อ reader กลับมาเชื่อมต่อ');return}if(o.ok&&o.what!=='restart'&&o.what!=='shutdown')setTimeout(()=>send({cmd:'reader',op:'rm_info'}),1200);return}if(o.type==='reader_rm'){rmShow(o);return}if(o.type==='reader_info'){info=o.info;show()}else if(o.type==='reader_result'&&o.op!=='info'){msg((o.ok?'{ok} ':'{no} ')+o.msg)}};
 $('rdTx').addEventListener('input',()=>{$('rdTxVal').textContent=(+$('rdTx').value).toFixed(1)+' dBm'});
 $('rdRefresh').addEventListener('click',()=>go({cmd:'reader',op:'info'},'กำลังอ่านข้อมูลจาก reader…'));
 $('rdTxApply').addEventListener('click',()=>{const dbm=+$('rdTx').value,sc=$('rdTxScope').value,r=RINGS.find(x=>x[0]===sc),ants=r?range(r[2],r[3]):null;
 ask({title:'ตั้งกำลังส่ง',text:'ตั้งเป็น '+dbm.toFixed(1)+' dBm บน '+(r?r[1]+' ('+(r[3]-r[2]+1)+' บีม)':'ทุกบีม')+'\nกำลังต่ำลง = ระยะอ่านสั้นลง ค่านี้กลับเป็นเดิมเมื่อ reader รีสตาร์ต',ok:'ตั้งกำลังส่ง'}).then(y=>{if(y)go({cmd:'reader',op:'power',dbm:dbm,ants:ants},'กำลังตั้งกำลังส่งที่ reader… (รอจนกว่า reader ยืนยัน)')})});
 const sparse=n=>RINGS.flatMap(r=>r[2]===r[3]?[r[2]]:range(r[2],r[3]).filter((_,i)=>i%n===0));
 const preset=(ants,dw,lab)=>{ants=secFilter(ants);if(!ants.length){msg('เลือกอย่างน้อย 1 ทิศ');return}$('rdDwell').value=String(dw);RS();if(go({cmd:'scan',ants:ants,dwell:dw},'กำลังเปลี่ยนเป็นชุด'+lab+' · '+ants.length+' บีม · '+dw+' ms…'))setTimeout(()=>{if(!$('rdLoad').hidden)idle('{ok} ใช้ชุด'+lab+' แล้ว ('+ants.length+' บีม · รอบ ≈'+(ants.length*dw/1000).toFixed(1)+' วินาที)')},3500)};
+window.__antApply=(ants,dw)=>{if(go({cmd:'scan',ants:ants,dwell:dw},'กำลังเปลี่ยนเป็น '+ants.length+' เสา · '+dw+' ms…'))setTimeout(()=>{if(!$('rdLoad').hidden)idle('{ok} ใช้ '+ants.length+' เสา (รอบ ≈'+(ants.length*dw/1000).toFixed(1)+' วินาที)')},3500)};
 $('rdPrFull').addEventListener('click',()=>{document.querySelectorAll('[data-ring]').forEach(c=>c.checked=true);preset(RINGS.flatMap(r=>range(r[2],r[3])),20,'ครบ')});
 $('rdPr2').addEventListener('click',()=>{document.querySelectorAll('[data-ring]').forEach(c=>c.checked=true);preset(sparse(2),15,'เร็ว')});
 $('rdPrFront').addEventListener('click',()=>{preset([397].concat(range(373,396),range(349,372).filter((_,i)=>i%2===0)),15,'ด้านหน้า')});
@@ -1381,6 +1392,72 @@ const mark=(el,txt)=>{hi(el);const fn=$('faceNow');if(fn&&txt)fn.textContent=txt
 document.querySelectorAll('.face-btn').forEach(b=>b.addEventListener('click',()=>mark(b,'{ok} '+FACE[+b.dataset.face])));
 $('orientOk').addEventListener('click',()=>{mark($('orientOk'));n.textContent='{ok} เสร็จ';n.style.color='#7ff3dc'});
 $('orientFlip').addEventListener('click',()=>{mark($('orientFlip'));const r=$('revBtn');if(r)r.click();n.textContent='สลับแล้ว · ทดสอบใหม่';n.style.color=''});
+})();
+</script>
+<script>
+/* antenna management: choose antenna ids from 0 up to the reader's maximum and send them as the scan list */
+(function(){
+  const $=id=>document.getElementById(id);
+  const KEY='atr_ants';
+  let ranges=[[301,397]],maxId=480,touched=false;
+  const saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}})();
+  const info=()=>window.__readerInfo||{};
+  const last=()=>Math.max(maxId,ranges[ranges.length-1][1]);
+  const clampN=(v,lo,hi)=>Math.min(hi,Math.max(lo,Math.round(Number(v)||0)));
+  function load(){
+    const i=info(),tx=i.tx||{};
+    ranges=Array.isArray(tx.ant_ranges)&&tx.ant_ranges.length?tx.ant_ranges:[[301,397]];
+    maxId=i.max_antennas||ranges[ranges.length-1][1];
+    const top=last();
+    ['anSlFrom','anSlTo'].forEach(id=>{$(id).max=top});
+    $('anFrom').max=top;$('anTo').max=top;
+    if(!touched){
+      const f=saved&&saved.from!=null?saved.from:0,t=saved&&saved.to!=null?saved.to:top;
+      $('anFrom').value=clampN(f,0,top);$('anTo').value=clampN(t,0,top);
+      if(saved&&saved.dwell)$('anDwell').value=String(saved.dwell);
+    }
+    $('anTotal').textContent=i.max_antennas||'—';
+  }
+  const range=()=>{const top=last();let f=clampN($('anFrom').value,0,top),t=clampN($('anTo').value,0,top);if(f>t){const x=f;f=t;t=x}return [f,t]};
+  const ids=()=>{const [f,t]=range(),out=[];ranges.forEach(r=>{for(let a=Math.max(r[0],f);a<=Math.min(r[1],t);a++)out.push(a)});return out};
+  function draw(){
+    const top=last(),[f,t]=range(),W=320,x=v=>6+(W-12)*v/top;
+    let h='<rect x="6" y="24" width="'+(W-12)+'" height="14" rx="5" fill="none" stroke="currentColor" stroke-opacity=".3"/>';
+    ranges.forEach(r=>{h+='<rect x="'+x(r[0]).toFixed(1)+'" y="24" width="'+Math.max(2,x(r[1]+1)-x(r[0])).toFixed(1)+'" height="14" rx="3" fill="currentColor" fill-opacity=".22"/>'});
+    h+='<rect x="'+x(f).toFixed(1)+'" y="20" width="'+Math.max(2,x(t+1)-x(f)).toFixed(1)+'" height="22" rx="5" fill="var(--cyan,#2de2c8)" fill-opacity=".45" stroke="var(--cyan,#2de2c8)" stroke-width="1.5"/>';
+    h+='<text x="6" y="58" font-size="11" fill="currentColor" fill-opacity=".7">0</text><text x="'+(W-6)+'" y="58" font-size="11" text-anchor="end" fill="currentColor" fill-opacity=".7">'+top+'</text>';
+    h+='<text x="'+Math.min(W-30,Math.max(30,(x(f)+x(t))/2)).toFixed(1)+'" y="14" font-size="11" text-anchor="middle" fill="currentColor">'+f+' – '+t+'</text>';
+    $('anSvg').innerHTML=h;
+  }
+  function refresh(){
+    const [f,t]=range(),n=ids().length,dw=Number($('anDwell').value)||15,cyc=n*dw/1000;
+    $('anSlFrom').value=f;$('anSlTo').value=t;
+    $('anSel').textContent=n;
+    $('anCycle').textContent=n?cyc.toFixed(1)+' วิ':'—';
+    $('anCycle').classList.toggle('an-warn',cyc>4);
+    $('anNote').textContent=!n?'ไม่มีเสาในช่วงนี้':cyc>4?'เสามากทำให้รอบสแกนยาว แท็กจะอัปเดตช้าและค่าทิศกระตุกได้':'เสาที่เปิดมากขึ้นไม่ได้ทำให้อ่านไกลขึ้น ระยะขึ้นกับกำลังส่ง';
+    draw();
+  }
+  const setRange=(f,t)=>{touched=true;$('anFrom').value=f;$('anTo').value=t;refresh()};
+  const fromIn=()=>{touched=true;refresh()};
+  $('anFrom').addEventListener('input',fromIn);$('anTo').addEventListener('input',fromIn);
+  ['anFrom','anTo'].forEach(id=>$(id).addEventListener('change',()=>{const r=range();$('anFrom').value=r[0];$('anTo').value=r[1];refresh()}));
+  $('anSlFrom').addEventListener('input',e=>{touched=true;$('anFrom').value=e.target.value;if(+$('anFrom').value>+$('anTo').value)$('anTo').value=$('anFrom').value;refresh()});
+  $('anSlTo').addEventListener('input',e=>{touched=true;$('anTo').value=e.target.value;if(+$('anTo').value<+$('anFrom').value)$('anFrom').value=$('anTo').value;refresh()});
+  $('anDwell').addEventListener('change',()=>{touched=true;refresh()});
+  $('anAll').addEventListener('click',()=>setRange(0,last()));
+  $('anDef').addEventListener('click',()=>setRange(301,397));
+  $('anP1').addEventListener('click',()=>setRange(101,197));
+  $('anP2').addEventListener('click',()=>setRange(201,297));
+  $('anApply').addEventListener('click',()=>{
+    const a=ids(),dw=Number($('anDwell').value)||15;
+    if(!a.length){$('anNote').textContent='เลือกช่วงเสาที่มีอยู่จริงอย่างน้อย 1 เสา';return}
+    if(typeof window.__antApply!=='function'){$('anNote').textContent='ยังไม่ได้เชื่อมต่อ bridge';return}
+    const [f,t]=range();try{localStorage.setItem(KEY,JSON.stringify({from:f,to:t,dwell:dw}))}catch(e){}
+    window.__antApply(a,dw);
+  });
+  load();refresh();
+  setInterval(()=>{load();refresh()},2000);
 })();
 </script>
 <script>

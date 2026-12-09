@@ -261,7 +261,10 @@ def handle_page_command(payload):
             # run-time scan lab: {"cmd":"scan","ants":[301..397],"session":null|0..3,"flip":bool,"dwell":10..50}
             ants = msg.get("ants")
             if ants is not None:
-                if not isinstance(ants, list) or not (1 <= len(ants) <= 97) or not all(isinstance(b, int) and not isinstance(b, bool) and 301 <= b <= 397 for b in ants):
+                # any antenna the reader reports (ATR7000: up to 480 ids), or the default 301-397 beams before it has reported
+                known = set(llrp_client.ant_tx) if llrp_client is not None else set()
+                if not isinstance(ants, list) or not (1 <= len(ants) <= max(97, len(known))) or not all(
+                        isinstance(b, int) and not isinstance(b, bool) and (b in known or 301 <= b <= 397) for b in ants):
                     return
             sess = msg.get("session", "keep")
             if sess != "keep" and sess is not None and (not isinstance(sess, int) or isinstance(sess, bool) or not 0 <= sess <= 3):
