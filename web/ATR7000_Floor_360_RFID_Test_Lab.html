@@ -408,6 +408,10 @@ body.sb-collapsed .sidebar{width:0!important;flex-basis:0!important;padding-left
 <label class="s-small" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px">เวลาต่อบีม (dwell)<select id="rdDwell" class="inpt" style="width:110px"><option value="15">15 ms</option><option value="20" selected>20 ms</option><option value="30">30 ms</option><option value="50">50 ms</option></select></label>
 <div style="margin-top:10px"><button type="button" class="btn btn-primary" id="rdScanApply">ใช้การสแกนนี้</button></div>
 <div class="s-small" id="rdScanNote" style="margin-top:8px">ต้องเลือกอย่างน้อย 1 วง ยิ่งเลือกน้อยวง รอบสแกนยิ่งสั้น แต่ข้อมูลทิศจะน้อยลง</div></section>
+<section class="dsec" data-p="reader"><h3>บันทึกค่าดิบ (log)</h3>
+<div class="st-txt" style="margin-bottom:8px"><small>บันทึกทุกค่าที่ reader ส่งมาลงไฟล์ CSV หนึ่งแถวต่อการอ่านหนึ่งครั้ง (เวลา ms, เสา, RSSI, EPC) ไม่กรองและไม่เฉลี่ย ใช้หาสาเหตุที่ค่าแกว่ง</small></div>
+<button type="button" class="btn btn-primary" id="rlToggle">เริ่มบันทึก</button>
+<div class="s-small" id="rlInfo" style="margin-top:8px;word-break:break-all">—</div></section>
 <section class="dsec" data-p="reader"><h3>ข้อมูลจากแอดมินของ reader (RM)</h3>
 <div class="rd-kv"><span>ชื่อ</span><b id="rmName">—</b></div><div class="rd-kv"><span>Region</span><b id="rmRegion">—</b></div><div class="rd-kv"><span>LLRP</span><b id="rmLlrp">—</b></div>
 <div class="rd-kv"><span>เวลาของ reader</span><b id="rmTime">—</b></div><div class="rd-kv"><span>CPU</span><b id="rmCpu">—</b></div><div class="rd-kv"><span>RAM</span><b id="rmRam">—</b></div>
@@ -1000,13 +1004,14 @@ busy(txt||'reader กำลังรีสตาร์ต… รอให้เ�
 clearInterval(rbT);rbT=setInterval(()=>{if(Date.now()-rbStart>300000){endReboot('หมดเวลารอ reader (5 นาที) — ตรวจสอบสถานะที่หน้าแอดมิน');return}send({cmd:'reader',op:'info'})},4000)};
 const endReboot=m=>{rebooting=false;clearInterval(rbT);try{sessionStorage.removeItem('rd_rb')}catch(e){}idle();if(m)msg('{no} '+m)};
 window.__readerMsg=o=>{if(rebooting){if(o.type==='reader_info'&&o.info&&o.info.connected&&Date.now()-rbStart>15000){info=o.info;endReboot();show();toast('reader พร้อมแล้ว กลับมาอ่านแท็กได้',true)}return}
-if(o.type==='reader_info'&&o.info){info=o.info;window.__readerInfo=info;show();if(typeof renderState==='function')renderState()}if(o.type==='reader_rm_write'||o.type==='reader_rm'||(o.type==='reader_result'&&o.op!=='info')||o.type==='reader_info')idle();if(o.type==='reader_rm_write'){msg((o.ok?'{ok} ':'{no} ')+o.msg);if(o.ok&&o.what==='restart'){startReboot();return}if(o.ok&&o.what==='shutdown'){startReboot(0,'ปิดโปรแกรม reader แล้ว — ต้องไปถอดแล้วเสียบไฟ PoE ที่ตัวเครื่อง ปุ่มจะปลดล็อกเมื่อ reader กลับมาเชื่อมต่อ');return}if(o.ok&&o.what!=='restart'&&o.what!=='shutdown')setTimeout(()=>send({cmd:'reader',op:'rm_info'}),1200);return}if(o.type==='reader_rm'){rmShow(o);return}if(o.type==='reader_info'){info=o.info;show()}else if(o.type==='reader_result'&&o.op!=='info'){msg((o.ok?'{ok} ':'{no} ')+o.msg)}};
+if(o.type==='reader_readlog'){window.__readLog=o}if(o.type==='reader_info'&&o.info){info=o.info;window.__readerInfo=info;show();if(typeof renderState==='function')renderState()}if(o.type==='reader_rm_write'||o.type==='reader_rm'||(o.type==='reader_result'&&o.op!=='info')||o.type==='reader_info')idle();if(o.type==='reader_rm_write'){msg((o.ok?'{ok} ':'{no} ')+o.msg);if(o.ok&&o.what==='restart'){startReboot();return}if(o.ok&&o.what==='shutdown'){startReboot(0,'ปิดโปรแกรม reader แล้ว — ต้องไปถอดแล้วเสียบไฟ PoE ที่ตัวเครื่อง ปุ่มจะปลดล็อกเมื่อ reader กลับมาเชื่อมต่อ');return}if(o.ok&&o.what!=='restart'&&o.what!=='shutdown')setTimeout(()=>send({cmd:'reader',op:'rm_info'}),1200);return}if(o.type==='reader_rm'){rmShow(o);return}if(o.type==='reader_info'){info=o.info;show()}else if(o.type==='reader_result'&&o.op!=='info'){msg((o.ok?'{ok} ':'{no} ')+o.msg)}};
 $('rdTx').addEventListener('input',()=>{$('rdTxVal').textContent=(+$('rdTx').value).toFixed(1)+' dBm'});
 $('rdRefresh').addEventListener('click',()=>go({cmd:'reader',op:'info'},'กำลังอ่านข้อมูลจาก reader…'));
 $('rdTxApply').addEventListener('click',()=>{const dbm=+$('rdTx').value,sc=$('rdTxScope').value,r=RINGS.find(x=>x[0]===sc),ants=r?range(r[2],r[3]):null;
 ask({title:'ตั้งกำลังส่ง',text:'ตั้งเป็น '+dbm.toFixed(1)+' dBm บน '+(r?r[1]+' ('+(r[3]-r[2]+1)+' บีม)':'ทุกบีม')+'\nกำลังต่ำลง = ระยะอ่านสั้นลง ค่านี้กลับเป็นเดิมเมื่อ reader รีสตาร์ต',ok:'ตั้งกำลังส่ง'}).then(y=>{if(y)go({cmd:'reader',op:'power',dbm:dbm,ants:ants},'กำลังตั้งกำลังส่งที่ reader… (รอจนกว่า reader ยืนยัน)')})});
 const sparse=n=>RINGS.flatMap(r=>r[2]===r[3]?[r[2]]:range(r[2],r[3]).filter((_,i)=>i%n===0));
 const preset=(ants,dw,lab)=>{ants=secFilter(ants);if(!ants.length){msg('เลือกอย่างน้อย 1 ทิศ');return}$('rdDwell').value=String(dw);RS();if(go({cmd:'scan',ants:ants,dwell:dw},'กำลังเปลี่ยนเป็นชุด'+lab+' · '+ants.length+' บีม · '+dw+' ms…'))setTimeout(()=>{if(!$('rdLoad').hidden)idle('{ok} ใช้ชุด'+lab+' แล้ว ('+ants.length+' บีม · รอบ ≈'+(ants.length*dw/1000).toFixed(1)+' วินาที)')},3500)};
+window.__sendCmd=o=>send(o);
 window.__antApply=(ants,dw)=>{if(go({cmd:'scan',ants:ants,dwell:dw},'กำลังเปลี่ยนเป็น '+ants.length+' เสา · '+dw+' ms…'))setTimeout(()=>{if(!$('rdLoad').hidden)idle('{ok} ใช้ '+ants.length+' เสา (รอบ ≈'+(ants.length*dw/1000).toFixed(1)+' วินาที)')},3500)};
 $('rdPrFull').addEventListener('click',()=>{document.querySelectorAll('[data-ring]').forEach(c=>c.checked=true);preset(RINGS.flatMap(r=>range(r[2],r[3])),20,'ครบ')});
 $('rdPr2').addEventListener('click',()=>{document.querySelectorAll('[data-ring]').forEach(c=>c.checked=true);preset(sparse(2),15,'เร็ว')});
@@ -1458,6 +1463,18 @@ $('orientFlip').addEventListener('click',()=>{mark($('orientFlip'));const r=$('r
   });
   load();refresh();
   setInterval(()=>{load();refresh()},2000);
+})();
+</script>
+<script>
+/* raw read log switch: the bridge writes one CSV row per tag read */
+(function(){
+  const q=id=>document.getElementById(id);
+  const b=q('rlToggle'),n=q('rlInfo');if(!b||!n)return;
+  const st=()=>window.__readLog||{on:false,rows:0,file:null};
+  function show(){const s=st();b.textContent=s.on?'หยุดบันทึก':'เริ่มบันทึก';n.textContent=s.on?('กำลังบันทึก '+(s.rows|0).toLocaleString()+' แถว · '+(s.file||'')):(s.file?('หยุดแล้ว · '+(s.rows|0).toLocaleString()+' แถว · '+s.file):'ยังไม่ได้บันทึก')}
+  b.addEventListener('click',()=>{if(typeof window.__sendCmd==='function')window.__sendCmd({cmd:'readlog',on:!st().on})});
+  setInterval(()=>{if(typeof window.__sendCmd==='function'&&document.getElementById('drawer')&&document.getElementById('drawer').classList.contains('open'))window.__sendCmd({cmd:'readlog'});show()},2000);
+  show();
 })();
 </script>
 <script>

@@ -281,6 +281,21 @@ def handle_page_command(payload):
             if llrp_client is not None:
                 llrp_client.set_scan(ants, sess, flip, dwell, rfm)
             return
+        if isinstance(msg, dict) and msg.get("cmd") == "readlog":
+            # {"cmd":"readlog","on":true|false}: write every tag read to read_log/reads-<time>.csv (raw, one row per read)
+            on = msg.get("on")
+            if isinstance(on, bool):
+                if on:
+                    llrp.READ_LOG.start()
+                else:
+                    llrp.READ_LOG.stop()
+            frame = ws_frame(json.dumps(dict(llrp.READ_LOG.status(), type="reader_readlog")))
+            for w in list(clients):
+                try:
+                    w.write(frame)
+                except Exception:
+                    clients.discard(w)
+            return
         if isinstance(msg, dict) and msg.get("cmd") == "only":
             # {"cmd":"only","epc":"<hex>"|null}: the reader answers only this tag (fast tracking); null = all tags again
             epc = msg.get("epcs", msg.get("epc"))
@@ -755,6 +770,8 @@ async def main():
         tls = "--llrp-plain" not in sys.argv and bool(CFG["llrp_tls"])
         port = int(arg("--llrp-port", CFG["llrp_port"] or (5085 if tls else 5084)))   # reader defaults: 5085 secure, 5084 plain
         print("  LLRP          : %s:%d (%s) antennas %s-%s  [--no-llrp to disable]" % (host, port, "TLS" if tls else "plain", a, b))
+        if "--log-reads" in sys.argv:
+            print("  Read log      : %s (--log-reads)" % llrp.READ_LOG.start())
         dwell = int(arg("--dwell", "15"))
         print("  LLRP dwell    : %d ms per beam (--dwell N, 0 = reader default)" % dwell)
         sess = arg("--session")

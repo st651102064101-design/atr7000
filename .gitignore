@@ -19,3 +19,4 @@ rfid-bridge/build/
 rfid-bridge/dist/
 rfid-bridge/*.spec
 rfid-bridge/zebra_rest.json
+rfid-bridge/read_log/

@@ -305,6 +305,60 @@ def status_of(body):
     return None, ""
 
 
+class ReadLog:
+    """Every tag read the reader sends, one CSV row each, nothing filtered or averaged.
+    Columns: t_ms (bridge clock when the report arrived, ms with 3 decimals), reader_us (the reader's own first-seen UTC time in
+    microseconds), batch (reads that came in one RO_ACCESS_REPORT message share it), epc, beam (antenna id), rssi (dBm, the reader
+    reports whole dB), phase (deg, when the reader sends it). Rows are buffered and flushed about once a second."""
+    HEADER = "t_ms,reader_us,batch,epc,beam,rssi,phase\n"
+
+    def __init__(self):
+        self.f = None
+        self.path = None
+        self.rows = 0
+        self.batch = 0
+        self.flushed = 0.0
+
+    def start(self, path=None):
+        if self.f:
+            return self.path
+        d = os.path.join(str(DATA_DIR), "read_log")
+        os.makedirs(d, exist_ok=True)
+        self.path = path or os.path.join(d, "reads-%s.csv" % datetime.now().strftime("%Y%m%d-%H%M%S"))
+        self.f = open(self.path, "w", encoding="utf-8", buffering=1 << 16)
+        self.f.write(self.HEADER)
+        self.rows = 0
+        self.batch = 0
+        return self.path
+
+    def stop(self):
+        if self.f:
+            try:
+                self.f.close()
+            finally:
+                self.f = None
+
+    def next_batch(self):
+        self.batch += 1
+        return self.batch
+
+    def write(self, t_ms, reader_us, batch, epc, beam, rssi, phase):
+        if not self.f:
+            return
+        self.f.write("%.3f,%s,%d,%s,%d,%s,%s\n" % (t_ms, reader_us if reader_us else "", batch, epc, beam,
+                                                   ("%g" % rssi), ("%g" % phase) if phase is not None else ""))
+        self.rows += 1
+        if t_ms - self.flushed > 1000:
+            self.flushed = t_ms
+            self.f.flush()
+
+    def status(self):
+        return {"on": bool(self.f), "file": self.path, "rows": self.rows}
+
+
+READ_LOG = ReadLog()
+
+
 class LlrpClient:
     def __init__(self, host, port, tls, antennas, emit, log=print, dwell_ms=None):
         self.dwell_ms = dwell_ms
@@ -681,9 +735,13 @@ class LlrpClient:
     def _handle(self, mtype, mid, body):
         if mtype == RO_ACCESS_REPORT:
             now = time.time()
+            batch = READ_LOG.next_batch() if READ_LOG.f else 0
             for r in parse_report(body, on_unknown=lambda t: self.log("[llrp] unknown TV parameter %d in tag report" % t)):
                 if r["antenna"] is None or r["rssi"] is None:
                     continue
+                if READ_LOG.f:
+                    READ_LOG.write(now * 1000, r["ts"], batch, r["epc"], r["antenna"], r["rssi"],
+                                   round(r["phase"] * 180.0 / 32768.0, 2) if r.get("phase") is not None else None)
                 ts = r["ts"]
                 iso = (datetime.fromtimestamp(ts / 1e6, timezone.utc).astimezone().isoformat()
                        if ts else datetime.now().astimezone().isoformat())
