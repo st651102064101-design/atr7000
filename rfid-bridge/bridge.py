@@ -548,12 +548,32 @@ def local_ipv4s():
     return ips
 
 
+def all_ipv4s():
+    """every IPv4 address of this PC, one per network adapter, link-local 169.254.x.x included.
+    local_ipv4s() only sees the primary adapter, so a reader cabled straight to a second adapter
+    (a reset ATR7000 falls back to 169.254.x.x) was never scanned."""
+    import re
+    import subprocess
+    ips = list(local_ipv4s())
+    try:
+        if sys.platform.startswith("win"):
+            out = subprocess.run(["ipconfig"], capture_output=True, text=True, timeout=5).stdout
+            found = re.findall(r"IPv4[^:\n]*:\s*(\d+\.\d+\.\d+\.\d+)", out)
+        else:
+            out = subprocess.run(["ifconfig"], capture_output=True, text=True, timeout=5).stdout
+            found = re.findall(r"\binet (\d+\.\d+\.\d+\.\d+)", out)
+        for ip in found:
+            if not ip.startswith("127.") and ip not in ips:
+                ips.append(ip)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return ips
+
+
 def local_subnets():
-    """the /24 networks this PC is on (link-local 169.254.x.x skipped)"""
+    """the /24 networks this PC is on (link-local 169.254.x.x included: a factory-reset reader uses it)"""
     nets = []
-    for ip in local_ipv4s():
-        if ip.startswith("169.254."):
-            continue
+    for ip in all_ipv4s():
         net = ip.rsplit(".", 1)[0]
         if net not in nets:
             nets.append(net)
@@ -564,7 +584,7 @@ async def scan_readers(nets, ports=(5084, 5085, 443), timeout=0.8, concurrency=9
     """TCP-probe every host of the given /24 networks for LLRP ports (no LLRP messages are sent)"""
     sem = asyncio.Semaphore(concurrency)
     found = []
-    own = set(local_ipv4s())  # this PC is not a reader
+    own = set(all_ipv4s())  # this PC is not a reader
 
     async def probe(ip, port):
         if ip in own:

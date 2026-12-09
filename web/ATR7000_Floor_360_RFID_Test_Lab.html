@@ -1329,12 +1329,17 @@ setMode('MOCK');navSetup();render();openWs(true);})();
     opening=true;
     fetch('/settings').then(r=>r.json()).then(c=>{opening=false;if(!$('rcModal'))build(c)}).catch(()=>{opening=false;if(!silent)alert('เปิดหน้าตั้งค่าไม่ได้ ตรวจว่า bridge กำลังทำงาน')});
   }
-  $('readerConnBtn').addEventListener('click',()=>openDialog());
-  $('rdPill').addEventListener('click',()=>openDialog());
-  // not connected to the reader -> connect dialog is shown and stays until connected
+  /* opened by a click: stays open (and can be closed) even while the reader is connected */
+  let manualOpen=false;
+  const openByClick=()=>{manualOpen=true;openDialog()};
+  $('readerConnBtn').addEventListener('click',openByClick);
+  $('rdPill').addEventListener('click',openByClick);
+  /* not connected to the reader -> connect dialog is shown by itself, cannot be closed until connected,
+     and closes by itself once connected (unless the user opened it by clicking) */
   setInterval(()=>{
     const m=$('rcModal');
-    if(linked()){if(m)m.remove();return}
+    if(!m&&!opening)manualOpen=false;
+    if(linked()){if(m&&!manualOpen)m.remove();return}
     if(m){const c=$('rcCancel');if(c)c.hidden=true;return}
     openDialog(true);
   },1500);
