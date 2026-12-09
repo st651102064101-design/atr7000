@@ -596,7 +596,7 @@ async def test_reader(host, port):
     try:
         _r, w = await asyncio.wait_for(asyncio.open_connection(host, port), 3)
         w.close()
-        return True, "เชื่อมต่อได้ ✓ reader ตอบที่ %s:%d" % (host, port)
+        return True, "เชื่อมต่อได้ reader ตอบที่ %s:%d" % (host, port)
     except asyncio.TimeoutError:
         return False, "ไม่ตอบภายใน 3 วินาที (ตรวจ IP และให้ PC อยู่วงเดียวกับ reader)"
     except ConnectionRefusedError:
@@ -681,8 +681,8 @@ $('save').onclick=async()=>{
     llrp_port:num('llrp_port'),http_port:num('http_port'),ws_port:num('ws_port')};
   const r=await fetch('/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json();
-  if(!j.ok){$('msg').textContent='✗ '+j.error;return}
-  $('msg').textContent='✓ บันทึกแล้ว กำลังเริ่มใหม่…';
+  if(!j.ok){$('msg').textContent=j.error;return}
+  $('msg').textContent='บันทึกแล้ว กำลังเริ่มใหม่…';
   setTimeout(()=>{location.href='http://'+location.hostname+':'+j.http_port+'/config'},4000);
 };
 </script></body></html>"""
