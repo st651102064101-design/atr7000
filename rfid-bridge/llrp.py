@@ -307,10 +307,10 @@ def status_of(body):
 
 class ReadLog:
     """Every tag read the reader sends, one CSV row each, nothing filtered or averaged.
-    Columns: t_ms (bridge clock when the report arrived, ms with 3 decimals), reader_us (the reader's own first-seen UTC time in
+    Columns (max_rssi / max_phase / reads = running maximum and read count of that tag since the log started): t_ms (bridge clock when the report arrived, ms with 3 decimals), reader_us (the reader's own first-seen UTC time in
     microseconds), batch (reads that came in one RO_ACCESS_REPORT message share it), epc, beam (antenna id), rssi (dBm, the reader
     reports whole dB), phase (deg, when the reader sends it). Rows are buffered and flushed about once a second."""
-    HEADER = "t_ms,reader_us,batch,epc,beam,rssi,phase\n"
+    HEADER = "t_ms,reader_us,batch,epc,beam,rssi,phase,max_rssi,max_phase,reads\n"
 
     def __init__(self):
         self.f = None
@@ -318,6 +318,7 @@ class ReadLog:
         self.rows = 0
         self.batch = 0
         self.flushed = 0.0
+        self.mx = {}
 
     def start(self, path=None):
         if self.f:
@@ -329,6 +330,7 @@ class ReadLog:
         self.f.write(self.HEADER)
         self.rows = 0
         self.batch = 0
+        self.mx = {}
         return self.path
 
     def stop(self):
@@ -345,8 +347,17 @@ class ReadLog:
     def write(self, t_ms, reader_us, batch, epc, beam, rssi, phase):
         if not self.f:
             return
-        self.f.write("%.3f,%s,%d,%s,%d,%s,%s\n" % (t_ms, reader_us if reader_us else "", batch, epc, beam,
-                                                   ("%g" % rssi), ("%g" % phase) if phase is not None else ""))
+        m = self.mx.get(epc)    # running maximum per tag since the log started: [max rssi, max phase, reads]
+        if m is None:
+            m = self.mx[epc] = [rssi, phase, 0]
+        if rssi > m[0]:
+            m[0] = rssi
+        if phase is not None and (m[1] is None or phase > m[1]):
+            m[1] = phase
+        m[2] += 1
+        self.f.write("%.3f,%s,%d,%s,%d,%s,%s,%s,%s,%d\n" % (t_ms, reader_us if reader_us else "", batch, epc, beam,
+                     ("%g" % rssi), ("%g" % phase) if phase is not None else "",
+                     "%g" % m[0], ("%g" % m[1]) if m[1] is not None else "", m[2]))
         self.rows += 1
         if t_ms - self.flushed > 1000:
             self.flushed = t_ms
