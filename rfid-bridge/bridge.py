@@ -718,9 +718,9 @@ async def main():
     print("  Raw log       : %s" % RAW_LOG)
     print("  Ctrl+C to stop\n")
     if paths.FROZEN:
-        # packaged .exe: open the page in the browser (settings first, until the bridge has been configured)
+        # packaged .exe: open the test page; the page itself shows the reader-connect dialog when not connected
         import webbrowser
-        webbrowser.open("http://localhost:%d/%s" % (HTTP_PORT, "" if CONFIG_FILE.exists() else "config"))
+        webbrowser.open("http://localhost:%d/" % HTTP_PORT)
     tasks = [http.serve_forever(), ws.serve_forever()]
     if "--no-llrp" not in sys.argv:
         a, b = arg("--ants", "301-397").split("-")

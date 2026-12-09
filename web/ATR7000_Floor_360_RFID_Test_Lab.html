@@ -1317,6 +1317,8 @@ setMode('MOCK');navSetup();render();openWs(true);})();
   }
   $('readerConnBtn').addEventListener('click',openDialog);
   $('rdPill').addEventListener('click',openDialog);
+  // first open: if the reader is not connected yet, show the connect dialog automatically
+  setTimeout(()=>{const p=$('rdPill');if(p&&p.dataset.s==='off'&&!$('rcModal'))openDialog()},5000);
 })();
 </script>
 <script>
