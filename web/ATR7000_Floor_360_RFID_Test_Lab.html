@@ -1290,7 +1290,8 @@ setMode('MOCK');navSetup();render();openWs(true);})();
       const t=$('rcTestMsg');t.style.color='#cfe9ef';t.textContent='กำลังรีสตาร์ต bridge… (รอประมาณ 5–10 วินาที)';
       fetch('/restart',{method:'POST'}).catch(()=>{});
       let n=0;const iv=setInterval(()=>{n++;fetch('/health').then(r=>r.json()).then(()=>{clearInterval(iv);t.style.color='#7dffb0';t.textContent='✓ bridge กลับมาแล้ว กด "ทดสอบการเชื่อมต่อ" ได้เลย'}).catch(()=>{if(n>40){clearInterval(iv);t.style.color='#ff9a9a';t.textContent='ยังไม่กลับมา — ปิดแล้วเปิด start-bridge-mac.command ใหม่'}})},1500)};
-    const close=()=>w.remove();
+    /* the dialog cannot be dismissed until the reader is connected */
+    const close=()=>{if(linked())w.remove()};
     $('rcCancel').onclick=close;
     w.addEventListener('click',e=>{if(e.target===w)close()});
     $('rcSave').onclick=()=>{
@@ -1311,14 +1312,22 @@ setMode('MOCK');navSetup();render();openWs(true);})();
     };
   }
 
-  function openDialog(){
-    if($('rcModal'))return;
-    fetch('/settings').then(r=>r.json()).then(build).catch(()=>alert('เปิดหน้าตั้งค่าไม่ได้ ตรวจว่า bridge กำลังทำงาน'));
+  const linked=()=>{const s=$('rdPill')&&$('rdPill').dataset.s;return s==='run'||s==='pause'};
+  let opening=false;
+  function openDialog(silent){
+    if($('rcModal')||opening)return;
+    opening=true;
+    fetch('/settings').then(r=>r.json()).then(c=>{opening=false;if(!$('rcModal'))build(c)}).catch(()=>{opening=false;if(!silent)alert('เปิดหน้าตั้งค่าไม่ได้ ตรวจว่า bridge กำลังทำงาน')});
   }
-  $('readerConnBtn').addEventListener('click',openDialog);
-  $('rdPill').addEventListener('click',openDialog);
-  // first open: if the reader is not connected yet, show the connect dialog automatically
-  setTimeout(()=>{const p=$('rdPill');if(p&&p.dataset.s==='off'&&!$('rcModal'))openDialog()},5000);
+  $('readerConnBtn').addEventListener('click',()=>openDialog());
+  $('rdPill').addEventListener('click',()=>openDialog());
+  // not connected to the reader -> connect dialog is shown and stays until connected
+  setInterval(()=>{
+    const m=$('rcModal');
+    if(linked()){if(m)m.remove();return}
+    if(m){const c=$('rcCancel');if(c)c.hidden=true;return}
+    openDialog(true);
+  },1500);
 })();
 </script>
 <script>
